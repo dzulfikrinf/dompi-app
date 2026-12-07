@@ -23,6 +23,7 @@ export async function createTransactionAction(
   const result = await createTransaction(input)
   if (result.success) {
     revalidatePath('/transaksi')
+    revalidatePath('/beranda')
     revalidatePath('/')
   }
   return result
@@ -35,6 +36,7 @@ export async function updateTransactionAction(
   const result = await updateTransaction(id, input)
   if (result.success) {
     revalidatePath('/transaksi')
+    revalidatePath('/beranda')
     revalidatePath('/')
   }
   return result
@@ -44,6 +46,7 @@ export async function deleteTransactionAction(id: number): Promise<ActionRespons
   const result = await deleteTransaction(id)
   if (result.success) {
     revalidatePath('/transaksi')
+    revalidatePath('/beranda')
     revalidatePath('/')
   }
   return result
@@ -53,6 +56,7 @@ export async function undoDeleteTransactionAction(id?: number): Promise<ActionRe
   const result = await undoDeleteTransaction(id)
   if (result.success) {
     revalidatePath('/transaksi')
+    revalidatePath('/beranda')
     revalidatePath('/')
   }
   return result

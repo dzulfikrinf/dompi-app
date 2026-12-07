@@ -2,7 +2,6 @@
 
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import {
   Home,
   List,
@@ -14,11 +13,9 @@ import {
   MessageSquare,
   BookOpen,
   Settings,
-  Plus,
   LogOut,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react'
+import { DompiMascot } from '@/components/brand/dompi-mascot'
 
 export type NavItem = {
   href: string
@@ -28,146 +25,85 @@ export type NavItem = {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: '/beranda', label: 'Beranda', icon: Home },
-  { href: '/transaksi', label: 'Transaksi', icon: List },
-  { href: '/chat', label: 'Chat AI Dompi', icon: MessageSquare, badge: 'PRO' },
-  { href: '/dompet', label: 'Dompet & Bank', icon: Wallet },
-  { href: '/anggaran', label: 'Anggaran', icon: PieChartIcon },
+  { href: '/beranda', label: 'Jurnal Harian', icon: BookOpen },
+  { href: '/dompet', label: 'Dompet', icon: Wallet },
   { href: '/laporan', label: 'Laporan', icon: BarChart2 },
+  { href: '/chat', label: 'Telegram & AI', icon: MessageSquare, badge: 'PRO' },
+  { href: '/transaksi', label: 'Semua Transaksi', icon: List },
+  { href: '/pengaturan', label: 'Pengaturan', icon: Settings },
+  { href: '/anggaran', label: 'Anggaran', icon: PieChartIcon },
   { href: '/target', label: 'Target Tabungan', icon: Target },
   { href: '/tagihan', label: 'Tagihan Rutin', icon: CheckSquare },
-  { href: '/panduan', label: 'Panduan & Tips', icon: BookOpen },
+  { href: '/panduan', label: 'Panduan & Tips', icon: Home },
+]
+
+const RAIL_ITEMS: NavItem[] = [
+  { href: '/beranda', label: 'Jurnal Harian', icon: BookOpen },
+  { href: '/dompet', label: 'Dompet', icon: Wallet },
+  { href: '/laporan', label: 'Laporan', icon: BarChart2 },
+  { href: '/chat', label: 'Telegram & AI', icon: MessageSquare },
+  { href: '/transaksi', label: 'Transaksi', icon: List },
   { href: '/pengaturan', label: 'Pengaturan', icon: Settings },
 ]
 
 type SidebarProps = {
-  collapsed: boolean
-  onToggleCollapse: () => void
+  collapsed?: boolean
+  onToggleCollapse?: () => void
   currentPath: string
   userEmail?: string
   onLogout: () => void
+  onToneChange?: (isWarm: boolean) => void
 }
 
-export default function Sidebar({
-  collapsed,
-  onToggleCollapse,
-  currentPath,
-  userEmail,
-  onLogout,
-}: SidebarProps) {
+export default function Sidebar({ currentPath, onLogout }: SidebarProps) {
   return (
-    <aside
-      className={`hidden lg:flex flex-col justify-between bg-white dark:bg-zinc-950 border-r-2 border-[#121212] dark:border-zinc-800 transition-[width] duration-200 ease-in-out z-20 flex-shrink-0 ${collapsed ? 'w-20' : 'w-64'
-        }`}
-    >
-      <div>
-        {/* Logo & Toggle Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b-2 border-[#121212] dark:border-zinc-800">
-          <Link href="/beranda" className="flex items-center gap-2.5 py-1 group">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#FFE600] border-2 border-[#121212] p-1 shadow-brutal-sm">
-              <Image
-                src="/logo.png"
-                alt="Logo Dompi"
-                width={26}
-                height={26}
-                className="w-5 h-5 object-contain"
-                priority
-              />
-            </div>
-            {!collapsed && (
-              <div className="flex flex-col">
-                <span className="text-base font-black font-display text-zinc-950 dark:text-zinc-50 tracking-tight leading-none">
-                  Dompi
-                </span>
-              </div>
-            )}
-          </Link>
-          <button
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
-            className="p-1.5 rounded-lg border-2 border-[#121212] dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-[#FFE600] dark:hover:bg-zinc-800 shadow-brutal-sm transition cursor-pointer btn-brutal"
-          >
-            {collapsed ? <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" /> : <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />}
-          </button>
-        </div>
-
-        {/* Quick Action Button */}
-        <div className="p-3">
-          <Link
-            href="/transaksi?action=create"
-            className={`w-full flex items-center justify-center gap-2 bg-[#FFE600] text-[#121212] border-2 border-[#121212] font-display font-black py-2.5 px-3 rounded-xl transition text-xs tracking-wider shadow-brutal btn-brutal active:scale-[0.98] ${collapsed ? 'p-2' : ''
-              }`}
-            title="Catat Cepat Transaksi"
-          >
-            <Plus className="w-4 h-4 stroke-[3] flex-shrink-0" />
-            {!collapsed && <span className="tracking-wider uppercase font-black">+ CATAT CEPAT</span>}
-          </Link>
-
-          {/* Navigation Links */}
-          <nav className="mt-4 space-y-1.5" aria-label="Navigasi Utama">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon
-              const isActive = currentPath === item.href
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={true}
-                  title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-display tracking-tight transition ${isActive
-                    ? 'bg-[#FFE600] text-[#121212] border-2 border-[#121212] shadow-brutal-sm font-black'
-                    : 'font-bold text-zinc-700 dark:text-zinc-300 border-2 border-transparent hover:border-[#121212] dark:hover:border-zinc-700 hover:bg-[#FBF9F4] dark:hover:bg-zinc-900'
-                    } ${collapsed ? 'justify-center px-0' : ''}`}
-                >
-                  <Icon className="w-4 h-4 flex-shrink-0 stroke-[2.2]" />
-                  {!collapsed && (
-                    <div className="flex items-center justify-between flex-1 overflow-hidden">
-                      <span className="truncate">{item.label}</span>
-                      {item.badge && (
-                        <span className="text-[10px] font-display font-black px-1.5 py-0.5 rounded-full bg-[#00F0FF] text-[#121212] border border-[#121212]">
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </Link>
-              )
-            })}
-          </nav>
-        </div>
-      </div>
-
-      {/* User Card & Logout */}
-      <div className="p-3 border-t-2 border-[#121212] dark:border-zinc-800">
-        <div
-          className={`bg-white dark:bg-zinc-900 rounded-xl p-2.5 flex items-center justify-between border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm ${collapsed ? 'flex-col gap-2 p-1.5' : 'gap-2'
-            }`}
+    <aside className="hidden lg:flex sticky top-0 left-0 z-40 h-screen pl-4 pr-1 py-5 flex-col items-center justify-center shrink-0 bg-transparent select-none">
+      {/* Floating Navy Pill Capsule */}
+      <div className="w-[64px] py-3.5 px-2 rounded-[28px] bg-[#16324F] border-2 border-[#0F1B2D] shadow-[4px_4px_0_#0F1B2D] flex flex-col items-center gap-2.5">
+        {/* Mascot Brand Logo inside Capsule */}
+        <Link
+          href="/beranda"
+          className="flex items-center justify-center w-10 h-10 rounded-2xl bg-white border-2 border-[#0F1B2D] shadow-[2px_2px_0_#0F1B2D] hover:-translate-y-0.5 transition-transform focus:outline-none"
+          title="dompi. — Jurnal Harian"
         >
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-[#FFE600] text-[#121212] border-2 border-[#121212] flex items-center justify-center text-xs font-black font-display flex-shrink-0 shadow-brutal-sm">
-              {userEmail ? userEmail.charAt(0).toUpperCase() : 'D'}
-            </div>
-            {!collapsed && (
-              <div className="overflow-hidden">
-                <p className="text-xs font-black text-zinc-900 dark:text-zinc-100 truncate font-display" title={userEmail || 'Pengguna'}>
-                  {userEmail ? userEmail.split('@')[0] : 'Pengguna'}
-                </p>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono font-medium truncate">
-                  {userEmail || 'online'}
-                </p>
-              </div>
-            )}
-          </div>
+          <DompiMascot width={26} height={24} />
+        </Link>
+
+        <div className="w-7 h-[1.5px] bg-white/15 my-0.5" />
+
+        <nav
+          className="flex flex-col items-center gap-2"
+          aria-label="Navigasi Utama"
+        >
+          {RAIL_ITEMS.map((item) => {
+            const Icon = item.icon
+            const isActive = currentPath === item.href
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={true}
+                aria-label={item.label}
+                className={`rail-btn ${isActive ? 'rail-active' : ''}`}
+              >
+                <Icon className="w-[17px] h-[17px] stroke-[2.3]" />
+                <span className="rail-tooltip">{item.label}</span>
+              </Link>
+            )
+          })}
+
+          <div className="w-7 h-[1.5px] bg-white/15 my-0.5" />
+
           <button
+            type="button"
             onClick={onLogout}
             aria-label="Keluar dari akun"
-            title="Keluar dari akun"
-            className="text-zinc-700 hover:text-rose-600 dark:text-zinc-300 dark:hover:text-rose-400 p-1.5 rounded-lg border border-transparent hover:border-[#121212] dark:hover:border-zinc-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer flex-shrink-0"
+            className="rail-btn text-[#FF7A70] hover:text-[#FF7A70] cursor-pointer"
           >
-            <LogOut className="w-3.5 h-3.5 stroke-[2.2]" />
+            <LogOut className="w-[17px] h-[17px] stroke-[2.2]" />
+            <span className="rail-tooltip">Keluar</span>
           </button>
-        </div>
+        </nav>
       </div>
     </aside>
   )

@@ -62,6 +62,8 @@ export async function sendChatMessageAction(
     if (agentRes.actionType && agentRes.actionType !== 'CHAT') {
       revalidatePath('/transaksi')
       revalidatePath('/dompet')
+      revalidatePath('/beranda')
+      revalidatePath('/laporan')
       revalidatePath('/')
     }
 

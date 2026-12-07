@@ -52,7 +52,6 @@ export default function PengaturanClient({
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
-  // State Integrasi Telegram
   const [telegramInfo, setTelegramInfo] = useState<TelegramConnectionInfo>(
     initialTelegramInfo || { isConnected: false }
   )
@@ -96,7 +95,7 @@ export default function PengaturanClient({
   }
 
   const handleDisconnect = async () => {
-    if (!confirm('Apakah Anda yakin ingin memutuskan tautan bot Telegram dari akun Dompi ini?')) {
+    if (!confirm('Apakah kamu yakin ingin memutuskan tautan bot Telegram dari akun Dompi ini?')) {
       return
     }
 
@@ -144,7 +143,6 @@ export default function PengaturanClient({
     }
   }
 
-  // Format tanggal bergabung ramah
   const formattedJoinDate = userCreatedAt
     ? new Date(userCreatedAt).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -155,54 +153,58 @@ export default function PengaturanClient({
 
   return (
     <AppLayout currentPath="/pengaturan" userEmail={userEmail}>
-      <div className="max-w-4xl mx-auto space-y-6 text-zinc-900 dark:text-zinc-100 pb-16">
-        {/* Page Title Neo-Brutalist */}
-        <div className="flex items-center gap-3.5 pb-4 border-b-2 border-[#121212] dark:border-zinc-800">
-          <div className="w-12 h-12 rounded-2xl bg-[#FFE600] text-[#121212] flex items-center justify-center border-2 border-[#121212] shadow-brutal flex-shrink-0">
+      <div className="max-w-4xl mx-auto space-y-6 text-[#0F1B2D] dark:text-[#F3FAF6] pb-16">
+        {/* Page Title */}
+        <div className="flex items-center gap-3.5 pb-4 border-b-2 border-[#0F1B2D] dark:border-[#2A4766]">
+          <div className="w-12 h-12 rounded-2xl bg-[#34D3A5] text-[#0F1B2D] flex items-center justify-center border-2 border-[#0F1B2D] shadow-brutal shrink-0">
             <Settings className="w-6 h-6 stroke-[2.5]" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-zinc-950 dark:text-zinc-50">
+            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">
               Pengaturan
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-0.5 font-medium">
+            <p className="text-xs sm:text-sm text-[#4A5B6B] dark:text-[#9BB4CC] mt-0.5 font-medium">
               Kelola profil akun, sambungan bot Telegram, dan preferensi aplikasi.
             </p>
           </div>
         </div>
 
         {/* 1. Profil Pengguna */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 space-y-4 shadow-brutal">
-          <div className="flex items-center justify-between border-b-2 border-zinc-100 dark:border-zinc-800 pb-3">
-            <div className="flex items-center gap-2.5 text-sm sm:text-base font-black font-display text-zinc-950 dark:text-zinc-50">
-              <div className="w-7 h-7 rounded-lg bg-[#FFE600] border border-[#121212] flex items-center justify-center text-[#121212]">
+        <div className="dompi-card p-6 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between border-b border-dashed border-[#19A98A]/50 pb-3">
+            <div className="flex items-center gap-2.5 text-sm sm:text-base font-extrabold font-display">
+              <div className="w-7 h-7 rounded-lg bg-[#F2B544] border border-[#0F1B2D] flex items-center justify-center text-[#0F1B2D]">
                 <User className="w-4 h-4 stroke-[2.5]" />
               </div>
               <span>Profil Akun</span>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#121212] font-display font-black bg-[#00FF66] border-2 border-[#121212] px-3 py-0.5 rounded-full shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#0F1B2D] font-display font-extrabold bg-[#34D3A5] border-2 border-[#0F1B2D] px-3 py-0.5 rounded-full">
               <Check className="w-3.5 h-3.5 stroke-[3]" />
               Akun Aktif
             </span>
           </div>
 
           <div className="space-y-3 text-xs sm:text-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800 gap-2">
-              <span className="text-zinc-600 dark:text-zinc-400 font-display font-bold">Alamat Email</span>
-              <span className="font-bold font-mono bg-[#FBF9F4] dark:bg-zinc-950 px-3 py-1 rounded-xl border border-[#121212] dark:border-zinc-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-[#0F1B2D]/10 dark:border-[#2A4766] gap-2">
+              <span className="text-[#4A5B6B] dark:text-[#9BB4CC] font-display font-bold">
+                Alamat Email
+              </span>
+              <span className="font-bold font-mono bg-[#F3FAF6] dark:bg-[#0B1522] px-3 py-1 rounded-xl border border-[#0F1B2D] dark:border-[#2A4766]">
                 {userEmail || 'Pengguna'}
               </span>
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800 gap-2">
-              <span className="text-zinc-600 dark:text-zinc-400 font-display font-bold">Terdaftar Sejak</span>
-              <span className="font-bold text-zinc-800 dark:text-zinc-200">
-                {formattedJoinDate}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-[#0F1B2D]/10 dark:border-[#2A4766] gap-2">
+              <span className="text-[#4A5B6B] dark:text-[#9BB4CC] font-display font-bold">
+                Terdaftar Sejak
               </span>
+              <span className="font-bold">{formattedJoinDate}</span>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 gap-2">
-              <span className="text-zinc-600 dark:text-zinc-400 font-display font-bold">Keamanan Akun</span>
-              <span className="inline-flex items-center gap-1.5 font-bold text-zinc-800 dark:text-zinc-200">
-                <Lock className="w-3.5 h-3.5 stroke-[2.5] text-emerald-600" />
+              <span className="text-[#4A5B6B] dark:text-[#9BB4CC] font-display font-bold">
+                Keamanan Akun
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-bold">
+                <Lock className="w-3.5 h-3.5 stroke-[2.5] text-[#19A98A]" />
                 Dilindungi Kata Sandi
               </span>
             </div>
@@ -210,58 +212,57 @@ export default function PengaturanClient({
         </div>
 
         {/* 2. Integrasi Bot Telegram */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 space-y-4 shadow-brutal">
-          <div className="flex items-center justify-between border-b-2 border-zinc-100 dark:border-zinc-800 pb-3">
-            <div className="flex items-center gap-2.5 text-sm sm:text-base font-black font-display text-zinc-950 dark:text-zinc-50">
-              <div className="w-7 h-7 rounded-lg bg-[#00F0FF] border border-[#121212] flex items-center justify-center text-[#121212]">
+        <div className="dompi-card p-6 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between border-b border-dashed border-[#19A98A]/50 pb-3">
+            <div className="flex items-center gap-2.5 text-sm sm:text-base font-extrabold font-display">
+              <div className="w-7 h-7 rounded-lg bg-[#D9F3EA] border border-[#0F1B2D] flex items-center justify-center text-[#0F1B2D]">
                 <Send className="w-4 h-4 stroke-[2.5]" />
               </div>
               <span>Integrasi Bot Telegram</span>
             </div>
             {telegramInfo.isConnected ? (
-              <span className="inline-flex items-center gap-1 text-xs font-black font-display text-[#121212] bg-[#00FF66] border-2 border-[#121212] px-3 py-1 rounded-full shadow-2xs">
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold font-display text-[#0F1B2D] bg-[#34D3A5] border-2 border-[#0F1B2D] px-3 py-1 rounded-full">
                 <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
                 Tersambung
               </span>
             ) : (
-              <span className="text-xs font-black font-display text-zinc-700 dark:text-zinc-300 bg-zinc-200 dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 px-3 py-1 rounded-full">
+              <span className="text-xs font-extrabold font-display text-[#4A5B6B] dark:text-[#9BB4CC] bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] px-3 py-1 rounded-full">
                 Belum Terhubung
               </span>
             )}
           </div>
 
-          <div className="space-y-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
+          <div className="space-y-4 text-xs sm:text-sm text-[#4A5B6B] dark:text-[#9BB4CC]">
             <p className="leading-relaxed font-medium">
               Sambungkan akun Telegram pribadimu dengan Dompi agar kamu bisa mencatat pengeluaran, mengecek saldo dompet, atau menanyakan rekap keuangan langsung lewat obrolan Telegram.
             </p>
 
             {errorMsg && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-[#121212] text-rose-800 dark:text-rose-200 text-xs font-bold shadow-brutal-sm">
+              <div className="p-3.5 rounded-2xl bg-[#FFE8E6] border-2 border-[#0F1B2D] text-[#0F1B2D] text-xs font-bold">
                 {errorMsg}
               </div>
             )}
 
-            {/* Jika SUDAH terhubung */}
             {telegramInfo.isConnected ? (
               <div className="space-y-4">
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-800 space-y-3 text-xs shadow-brutal-sm">
-                  <div className="flex justify-between items-center py-1 border-b border-zinc-200 dark:border-zinc-800">
-                    <span className="font-display font-bold text-zinc-600 dark:text-zinc-400">Nama Telegram:</span>
-                    <span className="font-extrabold font-display text-zinc-900 dark:text-zinc-100">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] space-y-3 text-xs">
+                  <div className="flex justify-between items-center py-1 border-b border-dashed border-[#19A98A]/40">
+                    <span className="font-display font-bold">Nama Telegram:</span>
+                    <span className="font-extrabold font-display text-[#0F1B2D] dark:text-[#F3FAF6]">
                       {telegramInfo.telegramFirstName || '-'}
                     </span>
                   </div>
                   {telegramInfo.telegramUsername && (
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-200 dark:border-zinc-800">
-                      <span className="font-display font-bold text-zinc-600 dark:text-zinc-400">Username:</span>
-                      <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <div className="flex justify-between items-center py-1 border-b border-dashed border-[#19A98A]/40">
+                      <span className="font-display font-bold">Username:</span>
+                      <span className="font-mono font-bold text-[#0F1B2D] dark:text-[#F3FAF6]">
                         @{telegramInfo.telegramUsername}
                       </span>
                     </div>
                   )}
                   <div className="flex justify-between items-center py-1">
-                    <span className="font-display font-bold text-zinc-600 dark:text-zinc-400">Status Sambungan:</span>
-                    <span className="text-emerald-700 dark:text-emerald-400 font-display font-extrabold flex items-center gap-1">
+                    <span className="font-display font-bold">Status Sambungan:</span>
+                    <span className="text-[#0E7C66] dark:text-[#34D3A5] font-display font-extrabold flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
                       Khusus Terhubung ke Akun Ini
                     </span>
@@ -273,7 +274,7 @@ export default function PengaturanClient({
                     href="https://t.me/dompi25_bot"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-[#FFE600] text-[#121212] hover:bg-[#ffe81a] border-2 border-[#121212] text-xs font-display font-black shadow-brutal btn-brutal transition cursor-pointer"
+                    className="dompi-btn inline-flex items-center gap-2 py-2.5 px-4 rounded-full bg-[#34D3A5] text-[#0F1B2D] hover:bg-[#19A98A] text-xs font-display font-extrabold cursor-pointer"
                   >
                     <span>Buka Bot di Telegram</span>
                     <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -282,23 +283,26 @@ export default function PengaturanClient({
                     type="button"
                     onClick={handleDisconnect}
                     disabled={isDisconnecting}
-                    className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-white dark:bg-zinc-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-2 border-[#121212] dark:border-zinc-700 text-xs font-display font-bold shadow-brutal-sm btn-brutal transition cursor-pointer disabled:opacity-50"
+                    className="dompi-btn inline-flex items-center gap-2 py-2.5 px-4 rounded-full bg-[#FFE8E6] text-[#0F1B2D] text-xs font-display font-bold cursor-pointer disabled:opacity-50"
                   >
-                    {isDisconnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Unlink className="w-3.5 h-3.5 stroke-[2.5]" />}
+                    {isDisconnecting ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Unlink className="w-3.5 h-3.5 stroke-[2.5]" />
+                    )}
                     <span>Putuskan Tautan</span>
                   </button>
                 </div>
               </div>
             ) : (
-              /* Jika BELUM terhubung */
               <div className="space-y-4 pt-1">
                 {pairingUrl && pairingToken ? (
-                  <div className="p-5 rounded-2xl bg-[#FFE600]/15 dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-800 space-y-4 shadow-brutal-sm">
+                  <div className="p-5 rounded-2xl bg-[#D9F3EA]/60 dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] space-y-4">
                     <div className="space-y-1">
-                      <p className="font-black font-display text-xs sm:text-sm text-zinc-900 dark:text-zinc-100">
+                      <p className="font-extrabold font-display text-xs sm:text-sm text-[#0F1B2D] dark:text-[#F3FAF6]">
                         Langkah Menghubungkan ke Telegram:
                       </p>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
+                      <p className="text-xs font-medium">
                         Klik tombol di bawah untuk membuka bot Telegram secara langsung, atau salin kode perintah ke obrolan bot.
                       </p>
                     </div>
@@ -308,7 +312,7 @@ export default function PengaturanClient({
                         href={pairingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#FFE600] text-[#121212] hover:bg-[#ffe81a] border-2 border-[#121212] text-xs font-display font-black shadow-brutal btn-brutal transition text-center cursor-pointer"
+                        className="dompi-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#34D3A5] text-[#0F1B2D] hover:bg-[#19A98A] text-xs font-display font-extrabold text-center cursor-pointer"
                       >
                         <span>1. Buka Bot Telegram (@dompi25_bot)</span>
                         <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -316,11 +320,11 @@ export default function PengaturanClient({
                       <button
                         type="button"
                         onClick={handleCopyCommand}
-                        className="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 text-xs font-display font-bold text-zinc-900 dark:text-zinc-100 shadow-brutal-sm btn-brutal transition cursor-pointer"
+                        className="dompi-btn flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-white dark:bg-[#12243A] text-xs font-display font-bold text-[#0F1B2D] dark:text-[#F3FAF6] cursor-pointer"
                       >
                         {copied ? (
                           <>
-                            <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />
+                            <Check className="w-3.5 h-3.5 stroke-[3] text-[#0E7C66]" />
                             <span>Tersalin!</span>
                           </>
                         ) : (
@@ -332,12 +336,18 @@ export default function PengaturanClient({
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-zinc-500 pt-1">
-                      <span>Kode: <strong className="font-mono text-zinc-900 dark:text-zinc-100 font-bold">/start {pairingToken}</strong> (Berlaku 15 menit)</span>
+                    <div className="flex items-center justify-between text-xs pt-1">
+                      <span>
+                        Kode:{' '}
+                        <strong className="font-mono text-[#0F1B2D] dark:text-[#F3FAF6] font-bold">
+                          /start {pairingToken}
+                        </strong>{' '}
+                        (Berlaku 15 menit)
+                      </span>
                       <button
                         type="button"
                         onClick={handleCheckStatus}
-                        className="font-display font-bold text-zinc-900 dark:text-zinc-100 hover:underline flex items-center gap-1 cursor-pointer"
+                        className="font-display font-bold text-[#0F1B2D] dark:text-[#34D3A5] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3 stroke-[2.5]" />
                         <span>Cek Status</span>
@@ -350,7 +360,7 @@ export default function PengaturanClient({
                       type="button"
                       onClick={handleGeneratePairing}
                       disabled={isGeneratingToken}
-                      className="inline-flex items-center gap-2 py-3 px-5 rounded-2xl bg-[#FFE600] hover:bg-[#ffe81a] text-[#121212] border-2 border-[#121212] text-xs sm:text-sm font-display font-black shadow-brutal btn-brutal transition cursor-pointer disabled:opacity-50"
+                      className="dompi-btn inline-flex items-center gap-2 py-3 px-5 rounded-full bg-[#34D3A5] hover:bg-[#19A98A] text-[#0F1B2D] text-xs sm:text-sm font-display font-extrabold cursor-pointer disabled:opacity-50"
                     >
                       {isGeneratingToken ? (
                         <>
@@ -372,28 +382,30 @@ export default function PengaturanClient({
         </div>
 
         {/* 3. Preferensi Tampilan & Format */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 space-y-4 shadow-brutal">
-          <div className="flex items-center gap-2.5 text-sm sm:text-base font-black font-display border-b-2 border-zinc-100 dark:border-zinc-800 pb-3 text-zinc-950 dark:text-zinc-50">
-            <div className="w-7 h-7 rounded-lg bg-[#FFE600] border border-[#121212] flex items-center justify-center text-[#121212]">
+        <div className="dompi-card p-6 sm:p-7 space-y-4">
+          <div className="flex items-center gap-2.5 text-sm sm:text-base font-extrabold font-display border-b border-dashed border-[#19A98A]/50 pb-3">
+            <div className="w-7 h-7 rounded-lg bg-[#F2B544] border border-[#0F1B2D] flex items-center justify-center text-[#0F1B2D]">
               <Sliders className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <span>Preferensi & Tampilan</span>
+            <span>Preferensi &amp; Tampilan</span>
           </div>
 
           <div className="space-y-3 text-xs sm:text-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-[#0F1B2D]/10 dark:border-[#2A4766] gap-2">
               <div>
-                <span className="text-zinc-800 dark:text-zinc-200 font-display font-bold block">Mode Tampilan</span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Pilih tema terang atau gelap sesuai kenyamanan matamu.</span>
+                <span className="font-display font-bold block">Mode Tampilan</span>
+                <span className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC]">
+                  Pilih tema terang atau gelap sesuai kenyamanan matamu.
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setTheme('light')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-[#121212] text-xs font-display font-bold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-[#0F1B2D] text-xs font-display font-bold transition cursor-pointer ${
                     !isDark
-                      ? 'bg-[#FFE600] text-[#121212] shadow-brutal-sm'
-                      : 'bg-white text-zinc-700 hover:bg-zinc-100'
+                      ? 'bg-[#34D3A5] text-[#0F1B2D] shadow-brutal-sm'
+                      : 'bg-white text-[#0F1B2D]'
                   }`}
                 >
                   <Sun className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -402,10 +414,10 @@ export default function PengaturanClient({
                 <button
                   type="button"
                   onClick={() => setTheme('dark')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-[#121212] text-xs font-display font-bold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-[#0F1B2D] text-xs font-display font-bold transition cursor-pointer ${
                     isDark
-                      ? 'bg-[#FFE600] text-[#121212] shadow-brutal-sm'
-                      : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                      ? 'bg-[#34D3A5] text-[#0F1B2D] shadow-brutal-sm'
+                      : 'bg-[#16324F] text-[#F3FAF6]'
                   }`}
                 >
                   <Moon className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -414,86 +426,88 @@ export default function PengaturanClient({
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-[#0F1B2D]/10 dark:border-[#2A4766] gap-2">
               <div>
-                <span className="text-zinc-800 dark:text-zinc-200 font-display font-bold block">Mata Uang Utama</span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Standar mata uang seluruh pencatatan transaksi.</span>
+                <span className="font-display font-bold block">Mata Uang Utama</span>
+                <span className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC]">
+                  Standar mata uang seluruh pencatatan transaksi.
+                </span>
               </div>
-              <span className="font-bold font-mono bg-[#FBF9F4] dark:bg-zinc-950 px-3 py-1 rounded-xl border border-[#121212] dark:border-zinc-800">
+              <span className="font-bold font-mono bg-[#F3FAF6] dark:bg-[#0B1522] px-3 py-1 rounded-xl border border-[#0F1B2D] dark:border-[#2A4766]">
                 IDR (Rupiah Rp)
               </span>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 gap-2">
               <div>
-                <span className="text-zinc-800 dark:text-zinc-200 font-display font-bold block">Format Angka</span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Pemisah ribuan menggunakan tanda titik.</span>
+                <span className="font-display font-bold block">Format Angka</span>
+                <span className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC]">
+                  Pemisah ribuan menggunakan tanda titik.
+                </span>
               </div>
-              <span className="font-bold font-mono text-zinc-700 dark:text-zinc-300">
-                Rp 25.000
-              </span>
+              <span className="font-bold font-mono">Rp25.000</span>
             </div>
           </div>
         </div>
 
         {/* 4. Pusat Bantuan & Panduan Cepat */}
-        <div className="bg-[#FFE600]/20 dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 space-y-3 shadow-brutal">
-          <div className="flex items-center justify-between border-b-2 border-[#121212]/20 dark:border-zinc-800 pb-3">
-            <div className="flex items-center gap-2.5 text-sm sm:text-base font-black font-display text-zinc-950 dark:text-zinc-50">
-              <div className="w-7 h-7 rounded-lg bg-[#FFE600] border border-[#121212] flex items-center justify-center text-[#121212]">
+        <div className="rounded-[22px] bg-[#F2B544]/30 dark:bg-[#12243A] border-2 border-[#0F1B2D] dark:border-[#2A4766] p-6 sm:p-7 space-y-3 shadow-brutal">
+          <div className="flex items-center justify-between border-b border-dashed border-[#0F1B2D]/25 pb-3">
+            <div className="flex items-center gap-2.5 text-sm sm:text-base font-extrabold font-display">
+              <div className="w-7 h-7 rounded-lg bg-[#F2B544] border border-[#0F1B2D] flex items-center justify-center text-[#0F1B2D]">
                 <BookOpen className="w-4 h-4 stroke-[2.5]" />
               </div>
               <span>Butuh Bantuan Cara Pakai?</span>
             </div>
             <Link
               href="/panduan"
-              className="inline-flex items-center gap-1.5 text-xs font-display font-black bg-[#FFE600] text-[#121212] border-2 border-[#121212] px-3.5 py-1.5 rounded-xl shadow-brutal-sm btn-brutal transition cursor-pointer"
+              className="dompi-btn inline-flex items-center gap-1.5 text-xs font-display font-extrabold bg-[#F2B544] text-[#0F1B2D] px-3.5 py-1.5 rounded-full cursor-pointer"
             >
               <span>Buka Panduan</span>
               <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
           </div>
 
-          <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-[#4A5B6B] dark:text-[#9BB4CC] leading-relaxed font-medium">
             Bingung format mengetik transaksi jamak, transfer uang antar dompet, atau cara meminta analisis keuangan bulanan? Lihat contoh kalimat dan cheat sheet lengkap di menu Panduan.
           </p>
         </div>
 
         {/* 5. Privasi & Keamanan Data */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 space-y-3 shadow-brutal">
-          <div className="flex items-center gap-2.5 text-sm sm:text-base font-black font-display border-b-2 border-zinc-100 dark:border-zinc-800 pb-3 text-zinc-950 dark:text-zinc-50">
-            <div className="w-7 h-7 rounded-lg bg-[#00FF66] border border-[#121212] flex items-center justify-center text-[#121212]">
+        <div className="dompi-card p-6 sm:p-7 space-y-3">
+          <div className="flex items-center gap-2.5 text-sm sm:text-base font-extrabold font-display border-b border-dashed border-[#19A98A]/50 pb-3">
+            <div className="w-7 h-7 rounded-lg bg-[#34D3A5] border border-[#0F1B2D] flex items-center justify-center text-[#0F1B2D]">
               <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
             </div>
             <span>Jaminan Privasi Data</span>
           </div>
 
-          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-[#4A5B6B] dark:text-[#9BB4CC] leading-relaxed font-medium">
             Seluruh catatan dompet dan transaksi keuanganmu bersifat 100% pribadi. Dompi tidak pernah membagikan atau menjual data keuanganmu kepada pihak mana pun.
           </p>
         </div>
 
         {/* 6. Keluar dari Akun */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-brutal">
+        <div className="dompi-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-black font-display text-zinc-950 dark:text-zinc-50">Keluar dari Akun</h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 font-medium">
+            <h2 className="text-base font-extrabold font-display">Keluar dari Akun</h2>
+            <p className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC] mt-0.5 font-medium">
               Mengakhiri sesi aktif di perangkat ini dan kembali ke halaman login.
             </p>
           </div>
           <button
+            type="button"
             onClick={() => setShowLogoutModal(true)}
-            className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#FF4365] text-white hover:bg-rose-600 border-2 border-[#121212] text-xs sm:text-sm font-display font-black shadow-brutal btn-brutal transition cursor-pointer flex-shrink-0"
+            className="dompi-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#FF7A70] text-[#0F1B2D] text-xs sm:text-sm font-display font-extrabold cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4 stroke-[2.5]" />
             <span>Keluar Sekarang</span>
           </button>
         </div>
 
-        {/* 7. Info Footer */}
-        <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-400 pt-2 font-display font-bold">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-[#4A5B6B] dark:text-[#9BB4CC] pt-2 font-display font-bold">
           <Info className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span>Dompi • Asisten Keuangan Pribadi Indonesia</span>
+          <span>dompi. • Asisten Keuangan Pribadi Indonesia</span>
         </div>
       </div>
 

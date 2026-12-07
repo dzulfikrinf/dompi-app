@@ -42,7 +42,8 @@ export async function proxy(request: NextRequest) {
     pathname === '/' ||
     pathname.startsWith('/login') ||
     pathname.startsWith('/auth') ||
-    pathname.startsWith('/api/telegram')
+    pathname.startsWith('/api/telegram') ||
+    pathname.startsWith('/demo')
 
   // Redirect unauthenticated users trying to access protected routes to /login
   if (!user && !isPublicRoute) {

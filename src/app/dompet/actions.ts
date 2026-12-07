@@ -5,7 +5,10 @@ import {
   createWallet,
   updateWallet,
   deleteWallet,
+  transferWalletBalance,
   WalletInput,
+  TransferWalletInput,
+  TransferWalletResult,
   ServiceResult,
   WalletRecord,
 } from '@/lib/services/wallet-service'
@@ -17,6 +20,7 @@ export async function createWalletAction(
 
   if (result.success) {
     revalidatePath('/dompet')
+    revalidatePath('/beranda')
     revalidatePath('/')
     revalidatePath('/transaksi')
     revalidatePath('/chat')
@@ -33,6 +37,7 @@ export async function updateWalletAction(
 
   if (result.success) {
     revalidatePath('/dompet')
+    revalidatePath('/beranda')
     revalidatePath('/')
     revalidatePath('/transaksi')
     revalidatePath('/chat')
@@ -48,9 +53,26 @@ export async function deleteWalletAction(
 
   if (result.success) {
     revalidatePath('/dompet')
+    revalidatePath('/beranda')
     revalidatePath('/')
     revalidatePath('/transaksi')
     revalidatePath('/chat')
+  }
+
+  return result
+}
+
+export async function transferWalletAction(
+  input: TransferWalletInput
+): Promise<ServiceResult<TransferWalletResult>> {
+  const result = await transferWalletBalance(input)
+
+  if (result.success) {
+    revalidatePath('/dompet')
+    revalidatePath('/beranda')
+    revalidatePath('/transaksi')
+    revalidatePath('/laporan')
+    revalidatePath('/')
   }
 
   return result

@@ -11,15 +11,18 @@ type AppLayoutProps = {
   currentPath: string
   userEmail?: string
   children: React.ReactNode
+  fullBleed?: boolean
+  onToneChange?: (isWarm: boolean) => void
 }
 
 export default function AppLayout({
   currentPath,
   userEmail,
   children,
+  fullBleed = false,
+  onToneChange,
 }: AppLayoutProps) {
   const router = useRouter()
-  const [collapsed, setCollapsed] = useState(false)
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
@@ -38,31 +41,34 @@ export default function AppLayout({
   }
 
   return (
-    <div className="flex h-screen bg-[#FBF9F4] dark:bg-[#0F1011] text-[#121212] dark:text-[#FBF9F4] overflow-hidden font-sans selection:bg-[#FFE600] selection:text-[#121212] relative">
-      {/* 1. Desktop Collapsible Sidebar */}
+    <div className="flex min-h-screen bg-background text-foreground font-sans selection:bg-[#34D3A5] selection:text-[#0F1B2D] relative">
+      {/* Curved Floating Icon-Rail Sidebar */}
       <Sidebar
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed(!collapsed)}
         currentPath={currentPath}
         userEmail={userEmail}
         onLogout={() => setShowLogoutModal(true)}
+        onToneChange={onToneChange}
       />
 
-      {/* 2. Main Content Wrapper */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
-        <main className="flex-1 overflow-y-auto pb-20 lg:pb-10 animate-fade-in max-w-[1600px] mx-auto w-full p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+      {/* Main Content Wrapper */}
+      <div className="flex-1 min-w-0 flex flex-col relative z-10">
+        {fullBleed ? (
+          <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+        ) : (
+          <main className="flex-1 journal-dots pb-24 lg:pb-12 animate-fade-in max-w-[1440px] mx-auto w-full p-4 sm:p-6 lg:p-8">
+            {children}
+          </main>
+        )}
       </div>
 
-      {/* 3. Mobile Navigation Bottom Bar & Drawer */}
+      {/* Mobile Navigation Bottom Bar & Drawer */}
       <MobileNav
         currentPath={currentPath}
         userEmail={userEmail}
         onLogout={() => setShowLogoutModal(true)}
       />
 
-      {/* 4. Modal Konfirmasi Logout */}
+      {/* Logout Confirmation Modal */}
       <LogoutModal
         isOpen={showLogoutModal}
         onClose={() => !isLoggingOut && setShowLogoutModal(false)}

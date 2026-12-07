@@ -1,13 +1,11 @@
 "use client"
 
 import React, { useState, useMemo, useEffect } from "react"
-import Link from "next/link"
-import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
+import AppLayout from "@/components/layout/app-layout"
 import {
   Search,
   Plus,
-  ArrowLeft,
   Filter,
   Trash2,
   Edit2,
@@ -16,8 +14,8 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
-  TrendingDown,
-  TrendingUp,
+  ArrowDownLeft,
+  ArrowUpRight,
   RefreshCw,
 } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -43,6 +41,26 @@ export type WalletItem = {
   id: number
   nama: string
   tipe: string
+}
+
+type PeriodFilter = "7d" | "30d" | "90d" | "365d" | "all"
+
+const PERIOD_OPTIONS: Array<{ value: PeriodFilter; label: string; days: number | null }> = [
+  { value: "7d", label: "7 Hari", days: 7 },
+  { value: "30d", label: "1 Bulan", days: 30 },
+  { value: "90d", label: "3 Bulan", days: 90 },
+  { value: "365d", label: "1 Tahun", days: 365 },
+  { value: "all", label: "Semua", days: null },
+]
+
+function getCutoffIsoDate(days: number): string {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - (days - 1))
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
 }
 
 const CATEGORY_SUGGESTIONS = [
@@ -72,20 +90,19 @@ export default function TransaksiClient({
   const searchParams = useSearchParams()
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions)
 
-  // Filters & Search
   const [searchQuery, setSearchQuery] = useState("")
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("30d")
   const [filterTipe, setFilterTipe] = useState<"SEMUA" | "Pemasukan" | "Pengeluaran">("SEMUA")
   const [filterKategori, setFilterKategori] = useState<string>("SEMUA")
   const [filterDompet, setFilterDompet] = useState<string>("SEMUA")
   const [filterStartDate, setFilterStartDate] = useState<string>("")
   const [filterEndDate, setFilterEndDate] = useState<string>("")
+  const [visibleCount, setVisibleCount] = useState(15)
 
-  // Modals & Active state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
   const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null)
 
-  // Form input state
   const [formTipe, setFormTipe] = useState<"Pengeluaran" | "Pemasukan">("Pengeluaran")
   const [formTanggal, setFormTanggal] = useState<string>(
     new Date().toISOString().split("T")[0]
@@ -97,7 +114,6 @@ export default function TransaksiClient({
   const [formNominal, setFormNominal] = useState<string>("")
   const [formDeskripsi, setFormDeskripsi] = useState<string>("")
 
-  // Form & action statuses
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<{
@@ -105,7 +121,6 @@ export default function TransaksiClient({
     message: string
   } | null>(null)
 
-  // Auto clear feedback after 4 seconds
   const showFeedback = (type: "success" | "error", message: string) => {
     setFeedback({ type, message })
     setTimeout(() => {
@@ -113,7 +128,6 @@ export default function TransaksiClient({
     }, 4000)
   }
 
-  // Categories list derived from predefined suggestions and active data
   const availableCategories = useMemo(() => {
     const set = new Set<string>(CATEGORY_SUGGESTIONS)
     transactions.forEach((t) => {
@@ -122,10 +136,19 @@ export default function TransaksiClient({
     return Array.from(set)
   }, [transactions])
 
-  // Filtered transactions
+  const activePeriodOption = useMemo(
+    () => PERIOD_OPTIONS.find((p) => p.value === periodFilter) || PERIOD_OPTIONS[1],
+    [periodFilter]
+  )
+
   const filteredTransactions = useMemo(() => {
+    const cutoff =
+      !filterStartDate && !filterEndDate && activePeriodOption.days
+        ? getCutoffIsoDate(activePeriodOption.days)
+        : null
+
     return transactions.filter((t) => {
-      // Search match
+      if (cutoff && t.tanggal < cutoff) return false
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase()
         const matchDeskripsi = t.deskripsi.toLowerCase().includes(q)
@@ -133,28 +156,20 @@ export default function TransaksiClient({
         const matchDompet = (t.dompet || "").toLowerCase().includes(q)
         if (!matchDeskripsi && !matchKategori && !matchDompet) return false
       }
-
-      // Tipe filter
       if (filterTipe !== "SEMUA" && t.tipe !== filterTipe) return false
-
-      // Kategori filter
       if (filterKategori !== "SEMUA" && t.kategori !== filterKategori) return false
-
-      // Dompet filter
       if (
         filterDompet !== "SEMUA" &&
         (t.dompet || "Tunai").toLowerCase() !== filterDompet.toLowerCase()
       )
         return false
-
-      // Date range filter
       if (filterStartDate && t.tanggal < filterStartDate) return false
       if (filterEndDate && t.tanggal > filterEndDate) return false
-
       return true
     })
   }, [
     transactions,
+    activePeriodOption,
     searchQuery,
     filterTipe,
     filterKategori,
@@ -163,7 +178,12 @@ export default function TransaksiClient({
     filterEndDate,
   ])
 
-  // Format IDR currency
+  const visibleTransactions = useMemo(
+    () => filteredTransactions.slice(0, visibleCount),
+    [filteredTransactions, visibleCount]
+  )
+  const remainingCount = filteredTransactions.length - visibleCount
+
   const formatRupiah = (angka: number) => {
     return new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -172,7 +192,6 @@ export default function TransaksiClient({
     }).format(angka)
   }
 
-  // Open modal for Create
   const handleOpenCreateModal = () => {
     setEditingTransaction(null)
     setFormTipe("Pengeluaran")
@@ -185,7 +204,6 @@ export default function TransaksiClient({
     setIsFormModalOpen(true)
   }
 
-  // Open modal if action=create query parameter exists
   useEffect(() => {
     if (searchParams && searchParams.get("action") === "create") {
       const timer = setTimeout(() => {
@@ -195,7 +213,6 @@ export default function TransaksiClient({
     }
   }, [searchParams])
 
-  // Close modals on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -209,7 +226,6 @@ export default function TransaksiClient({
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [isFormModalOpen, deletingTransaction])
 
-  // Open modal for Edit
   const handleOpenEditModal = (t: Transaction) => {
     setEditingTransaction(t)
     setFormTipe(t.tipe)
@@ -222,7 +238,6 @@ export default function TransaksiClient({
     setIsFormModalOpen(true)
   }
 
-  // Submit Handler (Create or Update)
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault()
     setFormError(null)
@@ -250,7 +265,6 @@ export default function TransaksiClient({
     setIsSubmitting(true)
 
     if (editingTransaction) {
-      // Update
       const res = await updateTransactionAction(editingTransaction.id, payload)
       setIsSubmitting(false)
 
@@ -266,7 +280,6 @@ export default function TransaksiClient({
         setFormError(res.error || "Gagal memperbarui transaksi.")
       }
     } else {
-      // Create
       const res = await createTransactionAction(payload)
       setIsSubmitting(false)
 
@@ -282,7 +295,6 @@ export default function TransaksiClient({
     }
   }
 
-  // Confirm Delete
   const handleConfirmDelete = async () => {
     if (!deletingTransaction) return
 
@@ -301,25 +313,26 @@ export default function TransaksiClient({
     }
   }
 
-  // Reset Filters
   const handleResetFilters = () => {
     setSearchQuery("")
+    setPeriodFilter("30d")
     setFilterTipe("SEMUA")
     setFilterKategori("SEMUA")
     setFilterDompet("SEMUA")
     setFilterStartDate("")
     setFilterEndDate("")
+    setVisibleCount(15)
   }
 
   const hasActiveFilter =
     searchQuery !== "" ||
+    periodFilter !== "30d" ||
     filterTipe !== "SEMUA" ||
     filterKategori !== "SEMUA" ||
     filterDompet !== "SEMUA" ||
     filterStartDate !== "" ||
     filterEndDate !== ""
 
-  // Totals for filtered list
   const totalFilteredPemasukan = filteredTransactions
     .filter((t) => t.tipe === "Pemasukan")
     .reduce((acc, curr) => acc + Number(curr.nominal), 0)
@@ -329,74 +342,50 @@ export default function TransaksiClient({
     .reduce((acc, curr) => acc + Number(curr.nominal), 0)
 
   return (
-    <div className="min-h-screen bg-[#FBF9F4] dark:bg-[#0F1011] text-[#121212] dark:text-[#FBF9F4] flex flex-col font-sans selection:bg-[#FFE600] selection:text-[#121212]">
-      {/* Top Navbar */}
-      <header className="h-16 sm:h-20 border-b-2 border-[#121212] dark:border-zinc-800 bg-[#FBF9F4]/90 dark:bg-[#0F1011]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 gap-2">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <Link
-            href="/beranda"
-            className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-[#121212] dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-brutal-sm btn-brutal transition flex-shrink-0"
-            title="Kembali ke Dashboard"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
-          </Link>
+    <AppLayout currentPath="/transaksi" userEmail={userEmail}>
+      <div className="max-w-5xl mx-auto space-y-6 text-[#0F1B2D] dark:text-[#F3FAF6] pb-12">
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#0F1B2D] dark:border-[#2A4766]">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">
+              Riwayat Transaksi
+            </h1>
+            <p className="text-xs sm:text-sm text-[#4A5B6B] dark:text-[#9BB4CC] mt-0.5 font-medium">
+              Telusuri seluruh pemasukan dan pengeluaran berdasarkan rentang waktu, kategori, atau dompet.
+            </p>
+          </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-[#FFE600] border-2 border-[#121212] items-center justify-center p-1.5 shadow-brutal-sm flex-shrink-0">
-              <Image
-                src="/logo.png"
-                alt="Logo Dompi"
-                width={32}
-                height={32}
-                className="w-6 h-6 object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base md:text-lg font-black font-display tracking-tight leading-none text-zinc-950 dark:text-zinc-50 truncate">
-                Riwayat Transaksi
-              </h1>
-              <p className="hidden sm:block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate max-w-[200px] font-medium">
-                {userEmail || "Masjul"}
-              </p>
-            </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle className="w-9 h-9" />
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="dompi-btn inline-flex items-center justify-center h-10 px-4 rounded-full bg-[#34D3A5] hover:bg-[#19A98A] text-[#0F1B2D] font-display font-extrabold cursor-pointer text-xs sm:text-sm"
+              title="Tambah Transaksi Baru"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span className="ml-1.5">Tambah Transaksi</span>
+            </button>
           </div>
         </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <ThemeToggle />
-          <button
-            onClick={handleOpenCreateModal}
-            className="inline-flex items-center justify-center h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-[#FFE600] hover:bg-[#ffe81a] text-[#121212] font-display font-extrabold border-2 border-[#121212] shadow-brutal btn-brutal transition cursor-pointer text-xs sm:text-sm"
-            title="Tambah Transaksi Baru"
-            aria-label="Tambah Transaksi Baru"
-          >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span className="hidden sm:inline ml-1.5">Tambah Transaksi</span>
-            <span className="sm:hidden ml-1">Tambah</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* Global Feedback Banner */}
         {feedback && (
           <div
-            className={`p-4 rounded-2xl flex items-center justify-between border-2 border-[#121212] shadow-brutal transition-all animate-slide-down ${
+            className={`p-4 rounded-2xl flex items-center justify-between border-2 border-[#0F1B2D] shadow-brutal transition-all ${
               feedback.type === "success"
-                ? "bg-[#00FF66] text-[#121212]"
-                : "bg-rose-100 text-rose-950"
+                ? "bg-[#34D3A5] text-[#0F1B2D]"
+                : "bg-[#FFE8E6] text-[#0F1B2D]"
             }`}
           >
             <div className="flex items-center gap-3 text-xs sm:text-sm font-display font-bold">
               {feedback.type === "success" ? (
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0 stroke-[2.5]" />
+                <CheckCircle2 className="w-5 h-5 shrink-0 stroke-[2.5]" />
               ) : (
-                <AlertCircle className="w-5 h-5 flex-shrink-0 stroke-[2.5]" />
+                <AlertCircle className="w-5 h-5 shrink-0 stroke-[2.5]" />
               )}
               <span>{feedback.message}</span>
             </div>
             <button
+              type="button"
               onClick={() => setFeedback(null)}
               className="p-1 rounded-lg hover:bg-black/10 transition cursor-pointer"
             >
@@ -405,72 +394,82 @@ export default function TransaksiClient({
           </div>
         )}
 
-        {/* Toolbar: Search & Filter Controls */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-5 sm:p-6 space-y-4 shadow-brutal">
+        {/* Toolbar */}
+        <div className="dompi-card p-5 sm:p-6 space-y-4">
+          {/* Period Filter Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-dashed border-[#19A98A]/50">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {PERIOD_OPTIONS.map((opt) => {
+                const isActive = periodFilter === opt.value && !filterStartDate && !filterEndDate
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setPeriodFilter(opt.value)
+                      setFilterStartDate("")
+                      setFilterEndDate("")
+                      setVisibleCount(15)
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border-2 transition-colors whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? "bg-[#34D3A5] text-[#0F1B2D] border-[#0F1B2D] shadow-brutal-sm"
+                        : "bg-[#F3FAF6] dark:bg-[#0B1522] text-[#4A5B6B] dark:text-[#9BB4CC] border-[#0F1B2D]/25 dark:border-[#2A4766] hover:border-[#0F1B2D] hover:text-[#0F1B2D] dark:hover:text-white"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+            <span className="text-xs font-bold text-[#4A5B6B] dark:text-[#9BB4CC]">
+              {filterStartDate || filterEndDate ? "Rentang tanggal kustom" : `Periode: ${activePeriodOption.label}`}
+            </span>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-            {/* Search Input */}
-            <div className="md:col-span-5 flex items-center gap-2.5 bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-[#FFE600] shadow-brutal-sm transition">
-              <Search className="w-4 h-4 text-zinc-500 flex-shrink-0 stroke-[2.5]" />
+            <div className="md:col-span-5 flex items-center gap-2.5 bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-full px-3.5 py-2 focus-within:ring-2 focus-within:ring-[#34D3A5]">
+              <Search className="w-4 h-4 text-[#4A5B6B] shrink-0 stroke-[2.5]" />
               <input
                 type="text"
                 placeholder="Cari deskripsi, kategori, atau dompet..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-transparent border-none outline-none text-xs sm:text-sm w-full text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 font-medium"
+                className="bg-transparent border-none outline-none text-xs sm:text-sm w-full placeholder-[#4A5B6B] font-medium"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
-                  className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="text-[#4A5B6B] hover:text-[#0F1B2D] cursor-pointer"
                 >
                   <X className="w-4 h-4 stroke-[2.5]" />
                 </button>
               )}
             </div>
 
-            {/* Filter Tipe */}
-            <div className="md:col-span-3 flex bg-zinc-100 dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl p-1 shadow-brutal-sm">
-              <button
-                type="button"
-                onClick={() => setFilterTipe("SEMUA")}
-                className={`flex-1 py-1.5 text-xs font-display font-extrabold rounded-lg transition cursor-pointer ${
-                  filterTipe === "SEMUA"
-                    ? "bg-[#FFE600] text-[#121212] border-2 border-[#121212] shadow-2xs"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900"
-                }`}
-              >
-                Semua
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterTipe("Pengeluaran")}
-                className={`flex-1 py-1.5 text-xs font-display font-extrabold rounded-lg transition cursor-pointer ${
-                  filterTipe === "Pengeluaran"
-                    ? "bg-[#FFE600] text-[#121212] border-2 border-[#121212] shadow-2xs"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900"
-                }`}
-              >
-                Keluar
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterTipe("Pemasukan")}
-                className={`flex-1 py-1.5 text-xs font-display font-extrabold rounded-lg transition cursor-pointer ${
-                  filterTipe === "Pemasukan"
-                    ? "bg-[#FFE600] text-[#121212] border-2 border-[#121212] shadow-2xs"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900"
-                }`}
-              >
-                Masuk
-              </button>
+            <div className="md:col-span-3 flex bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-full p-1">
+              {(["SEMUA", "Pengeluaran", "Pemasukan"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setFilterTipe(t)}
+                  className={`flex-1 py-1.5 text-xs font-display font-extrabold rounded-full transition cursor-pointer ${
+                    filterTipe === t
+                      ? "bg-[#16324F] text-[#F3FAF6]"
+                      : "text-[#4A5B6B] dark:text-[#9BB4CC] hover:text-[#0F1B2D]"
+                  }`}
+                >
+                  {t === "SEMUA" ? "Semua" : t === "Pengeluaran" ? "Keluar" : "Masuk"}
+                </button>
+              ))}
             </div>
 
-            {/* Filter Kategori */}
             <div className="md:col-span-2">
               <select
                 value={filterKategori}
                 onChange={(e) => setFilterKategori(e.target.value)}
-                className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none font-display font-bold shadow-brutal-sm"
+                className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-full px-3 py-2 text-xs outline-none font-display font-bold"
               >
                 <option value="SEMUA">Semua Kategori</option>
                 {availableCategories.map((c) => (
@@ -481,12 +480,11 @@ export default function TransaksiClient({
               </select>
             </div>
 
-            {/* Filter Dompet */}
             <div className="md:col-span-2">
               <select
                 value={filterDompet}
                 onChange={(e) => setFilterDompet(e.target.value)}
-                className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none font-display font-bold shadow-brutal-sm"
+                className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-full px-3 py-2 text-xs outline-none font-display font-bold"
               >
                 <option value="SEMUA">Semua Dompet</option>
                 {wallets.map((w) => (
@@ -498,35 +496,43 @@ export default function TransaksiClient({
             </div>
           </div>
 
-          {/* Row 2: Date Filters & Summary Numbers */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-zinc-100 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-dashed border-[#19A98A]/50">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-1.5 bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-1 text-xs text-zinc-700 dark:text-zinc-300 shadow-brutal-sm font-medium">
-                <Calendar className="w-3.5 h-3.5 text-zinc-500" />
-                <span className="text-zinc-500 font-display font-bold">Dari:</span>
+              <div className="flex items-center gap-1.5 bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-full px-3 py-1 text-xs font-medium">
+                <Calendar className="w-3.5 h-3.5 text-[#4A5B6B]" />
+                <span className="text-[#4A5B6B] font-display font-bold">Dari:</span>
                 <input
                   type="date"
                   value={filterStartDate}
-                  onChange={(e) => setFilterStartDate(e.target.value)}
-                  className="bg-transparent text-zinc-900 dark:text-zinc-100 outline-none text-xs font-mono"
+                  onChange={(e) => {
+                    setFilterStartDate(e.target.value)
+                    setPeriodFilter("all")
+                    setVisibleCount(15)
+                  }}
+                  className="bg-transparent outline-none text-xs font-mono"
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-1 text-xs text-zinc-700 dark:text-zinc-300 shadow-brutal-sm font-medium">
-                <Calendar className="w-3.5 h-3.5 text-zinc-500" />
-                <span className="text-zinc-500 font-display font-bold">Sampai:</span>
+              <div className="flex items-center gap-1.5 bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-full px-3 py-1 text-xs font-medium">
+                <Calendar className="w-3.5 h-3.5 text-[#4A5B6B]" />
+                <span className="text-[#4A5B6B] font-display font-bold">Sampai:</span>
                 <input
                   type="date"
                   value={filterEndDate}
-                  onChange={(e) => setFilterEndDate(e.target.value)}
-                  className="bg-transparent text-zinc-900 dark:text-zinc-100 outline-none text-xs font-mono"
+                  onChange={(e) => {
+                    setFilterEndDate(e.target.value)
+                    setPeriodFilter("all")
+                    setVisibleCount(15)
+                  }}
+                  className="bg-transparent outline-none text-xs font-mono"
                 />
               </div>
 
               {hasActiveFilter && (
                 <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="flex items-center gap-1.5 text-xs font-display font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 px-3 py-1.5 rounded-xl border-2 border-[#121212] bg-white dark:bg-zinc-800 shadow-brutal-sm btn-brutal transition cursor-pointer"
+                  className="dompi-btn flex items-center gap-1.5 text-xs font-display font-bold px-3 py-1.5 rounded-full bg-white dark:bg-[#16324F] cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>Reset Filter</span>
@@ -534,364 +540,370 @@ export default function TransaksiClient({
               )}
             </div>
 
-            {/* Quick summary numbers badges */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-display font-extrabold">
-              <span className="px-2.5 py-1 rounded-lg bg-[#FFE600] text-[#121212] border border-[#121212] shadow-2xs">
+              <span className="px-2.5 py-1 rounded-full bg-[#F2B544] text-[#0F1B2D] border border-[#0F1B2D]">
                 {filteredTransactions.length} Transaksi
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#00FF66]/30 text-emerald-950 dark:text-emerald-300 border border-[#121212] shadow-2xs font-mono">
+              <span className="px-2.5 py-1 rounded-full bg-[#D9F3EA] text-[#0E7C66] border border-[#0F1B2D] font-mono">
                 +{formatRupiah(totalFilteredPemasukan)}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#FFD1DC] text-[#FF4365] border border-[#121212] shadow-2xs font-mono">
+              <span className="px-2.5 py-1 rounded-full bg-[#FFE8E6] text-[#0F1B2D] border border-[#0F1B2D] font-mono">
                 -{formatRupiah(totalFilteredPengeluaran)}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Transaction Table / List */}
-        <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl overflow-hidden shadow-brutal">
+        {/* Receipt List */}
+        <div className="receipt-group">
           {filteredTransactions.length === 0 ? (
-            /* Empty State */
             <div className="py-16 text-center px-4">
-              <div className="w-14 h-14 bg-[#FFE600] border-2 border-[#121212] rounded-2xl flex items-center justify-center mx-auto mb-3 text-[#121212] shadow-brutal-sm">
+              <div className="w-14 h-14 bg-[#D9F3EA] border-2 border-[#0F1B2D] rounded-2xl flex items-center justify-center mx-auto mb-3 text-[#0F1B2D] shadow-brutal-sm">
                 <Filter className="w-6 h-6 stroke-[2.5]" />
               </div>
-              <h3 className="text-base font-black font-display text-zinc-950 dark:text-zinc-50 mb-1">
+              <h3 className="text-base font-extrabold font-display mb-1">
                 Tidak Ada Transaksi Ditemukan
               </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-sm mx-auto mb-5 font-medium">
+              <p className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC] max-w-sm mx-auto mb-5 font-medium">
                 {hasActiveFilter
                   ? "Coba sesuaikan kata kunci pencarian atau ubah filter untuk menemukan transaksi."
-                  : "Belum ada transaksi yang tercatat di akun Anda. Mulai catat transaksi pertama sekarang."}
+                  : "Belum ada transaksi yang tercatat di akunmu. Mulai catat transaksi pertama sekarang."}
               </p>
               {hasActiveFilter ? (
                 <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="px-4 py-2 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl text-xs font-display font-bold shadow-brutal-sm btn-brutal transition cursor-pointer"
+                  className="dompi-btn px-4 py-2 bg-white dark:bg-[#16324F] rounded-full text-xs font-display font-bold cursor-pointer"
                 >
                   Reset Semua Filter
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={handleOpenCreateModal}
-                  className="px-5 py-2.5 bg-[#FFE600] text-[#121212] border-2 border-[#121212] rounded-xl text-xs font-display font-extrabold shadow-brutal btn-brutal transition cursor-pointer"
+                  className="dompi-btn px-5 py-2.5 bg-[#34D3A5] text-[#0F1B2D] rounded-full text-xs font-display font-extrabold cursor-pointer"
                 >
                   Tambah Transaksi Pertama
                 </button>
               )}
             </div>
           ) : (
-            <div className="divide-y-2 divide-[#121212]/15 dark:divide-zinc-800">
-              {filteredTransactions.map((trx) => (
-                <div
-                  key={trx.id}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FFE600]/10 transition group"
-                >
-                  {/* Left: Icon, Description, Category & Wallet badges */}
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border-2 border-[#121212] shadow-brutal-sm ${
-                        trx.tipe === "Pemasukan"
-                          ? "bg-[#00FF66] text-[#121212]"
-                          : "bg-[#FFD1DC] text-[#FF4365]"
-                      }`}
-                    >
-                      {trx.tipe === "Pemasukan" ? (
-                        <TrendingUp className="w-5 h-5 stroke-[3]" />
-                      ) : (
-                        <TrendingDown className="w-5 h-5 stroke-[3]" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <p className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-50 truncate">
-                          {trx.deskripsi}
-                        </p>
-                        <span className="text-[10px] font-display font-bold bg-[#FFE600] text-[#121212] border border-[#121212] px-2 py-0.2 rounded-full">
-                          {trx.dompet || "Tunai"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 text-[11px] font-medium">
-                        <span className="font-mono">{trx.tanggal}</span>
-                        <span>•</span>
-                        <span className="px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
-                          {trx.kategori}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Nominal & Actions */}
-                  <div className="flex items-center justify-between sm:justify-end gap-5">
-                    <div className="text-left sm:text-right">
-                      <p
-                        className={`text-sm sm:text-base font-black font-display tabular-nums ${
-                          trx.tipe === "Pemasukan"
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-[#FF4365]"
+            <div>
+              {visibleTransactions.map((trx) => {
+                const isIncome = trx.tipe === "Pemasukan"
+                return (
+                  <div
+                    key={trx.id}
+                    className="receipt-row p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border-2 border-[#0F1B2D] ${
+                          isIncome ? "bg-[#D9F3EA]" : "bg-[#FFE8E6]"
                         }`}
                       >
-                        {trx.tipe === "Pemasukan" ? "+" : "-"}
-                        {formatRupiah(Number(trx.nominal))}
-                      </p>
-                      <p className="text-[10px] font-display font-bold uppercase tracking-wider text-zinc-500">
-                        {trx.tipe}
-                      </p>
+                        {isIncome ? (
+                          <ArrowDownLeft className="w-5 h-5 text-[#0F1B2D] stroke-[2.6]" />
+                        ) : (
+                          <ArrowUpRight className="w-5 h-5 text-[#0F1B2D] stroke-[2.6]" />
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <p className="text-sm font-bold truncate">{trx.deskripsi}</p>
+                          <span className="text-[10px] font-display font-bold bg-[#F2B544] text-[#0F1B2D] border border-[#0F1B2D] px-2 py-0.5 rounded-full">
+                            {trx.dompet || "Cash"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-[#4A5B6B] dark:text-[#9BB4CC] text-[11px] font-medium">
+                          <span className="font-mono">{trx.tanggal}</span>
+                          <span>•</span>
+                          <span>{trx.kategori}</span>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition">
-                      <button
-                        onClick={() => handleOpenEditModal(trx)}
-                        title="Edit Transaksi"
-                        className="p-2 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 rounded-xl shadow-brutal-sm btn-brutal transition cursor-pointer"
-                      >
-                        <Edit2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                      </button>
-                      <button
-                        onClick={() => setDeletingTransaction(trx)}
-                        title="Hapus Transaksi"
-                        className="p-2 text-rose-600 hover:text-rose-900 bg-rose-50 dark:bg-rose-950/60 border-2 border-[#121212] dark:border-rose-900 rounded-xl shadow-brutal-sm btn-brutal transition cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                      </button>
+                    <div className="flex items-center justify-between sm:justify-end gap-5">
+                      <div className="text-left sm:text-right">
+                        <p
+                          className={`text-sm sm:text-base font-extrabold font-display tabular-nums ${
+                            isIncome
+                              ? "text-[#0E7C66] dark:text-[#34D3A5]"
+                              : "text-[#0F1B2D] dark:text-[#F3FAF6]"
+                          }`}
+                        >
+                          {isIncome ? "+" : "-"}
+                          {formatRupiah(Number(trx.nominal))}
+                        </p>
+                        <p className="text-[10px] font-display font-bold uppercase tracking-wider text-[#4A5B6B] dark:text-[#9BB4CC]">
+                          {trx.tipe}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 opacity-95 sm:opacity-0 group-hover:opacity-100 transition">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditModal(trx)}
+                          title="Edit Transaksi"
+                          className="p-2 bg-white dark:bg-[#16324F] border-2 border-[#0F1B2D] rounded-xl shadow-brutal-sm hover:bg-[#D9F3EA] hover:text-[#0F1B2D] transition cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingTransaction(trx)}
+                          title="Hapus Transaksi"
+                          className="p-2 bg-[#FFE8E6] text-[#0F1B2D] border-2 border-[#0F1B2D] rounded-xl shadow-brutal-sm hover:bg-[#FF7A70] transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>
-      </main>
+
+        {remainingCount > 0 && (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 15)}
+              className="dompi-btn px-4 py-2 rounded-full bg-white dark:bg-[#12243A] text-xs font-bold cursor-pointer"
+            >
+              Tampilkan lebih banyak (+{Math.min(15, remainingCount)} dari {remainingCount} lagi)
+            </button>
+            <span className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC] font-medium">
+              Menampilkan {visibleTransactions.length} dari {filteredTransactions.length}
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* MODAL: Form Tambah / Edit */}
       {isFormModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-lg bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 sm:p-7 shadow-brutal-xl relative text-zinc-900 dark:text-zinc-100">
-            <div className="flex items-center justify-between mb-5 border-b-2 border-zinc-100 dark:border-zinc-800 pb-3">
-              <h3 className="text-base sm:text-lg font-black font-display tracking-tight text-zinc-950 dark:text-zinc-50">
+        <div className="fixed inset-0 bg-[#0F1B2D]/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="w-full max-w-lg bg-white dark:bg-[#12243A] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-[26px] overflow-hidden shadow-[6px_6px_0_#0F1B2D] animate-pop">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#D9F3EA] dark:bg-[#16324F] border-b-2 border-[#0F1B2D]">
+              <h3 className="text-lg font-extrabold font-display tracking-tight">
                 {editingTransaction ? "Edit Transaksi" : "Tambah Transaksi Baru"}
               </h3>
               <button
+                type="button"
                 onClick={() => setIsFormModalOpen(false)}
-                className="text-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-200 p-1.5 rounded-xl border border-transparent hover:border-[#121212] transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white border-2 border-[#0F1B2D] text-[#0F1B2D] flex items-center justify-center hover:bg-[#F2B544] transition cursor-pointer"
               >
                 <X className="w-4 h-4 stroke-[2.5]" />
               </button>
             </div>
 
-            {formError && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-100 dark:bg-rose-950/60 border-2 border-rose-500 text-rose-950 dark:text-rose-200 text-xs font-bold font-display flex items-center gap-2 shadow-brutal-sm">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmitForm} className="space-y-4">
-              {/* Tipe Transaksi */}
-              <div>
-                <label className="block text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">
-                  Tipe Transaksi
-                </label>
-                <div className="grid grid-cols-2 gap-2 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-xl border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm">
-                  <button
-                    type="button"
-                    onClick={() => setFormTipe("Pengeluaran")}
-                    className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-display font-black transition cursor-pointer ${
-                      formTipe === "Pengeluaran"
-                        ? "bg-[#FFE600] text-[#121212] border-2 border-[#121212] shadow-2xs"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900"
-                    }`}
-                  >
-                    <TrendingDown className="w-4 h-4 stroke-[3]" />
-                    <span>Pengeluaran</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormTipe("Pemasukan")}
-                    className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-display font-black transition cursor-pointer ${
-                      formTipe === "Pemasukan"
-                        ? "bg-[#FFE600] text-[#121212] border-2 border-[#121212] shadow-2xs"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900"
-                    }`}
-                  >
-                    <TrendingUp className="w-4 h-4 stroke-[3]" />
-                    <span>Pemasukan</span>
-                  </button>
+            <div className="p-6">
+              {formError && (
+                <div className="mb-4 p-3 rounded-xl bg-[#FFE8E6] border-2 border-[#0F1B2D] text-[#0F1B2D] text-xs font-bold font-display flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{formError}</span>
                 </div>
-              </div>
+              )}
 
-              {/* Nominal */}
-              <div>
-                <label
-                  htmlFor="nominal"
-                  className="block text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
-                >
-                  Nominal (Rp)
-                </label>
-                <div className="bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[#FFE600] shadow-brutal-sm transition">
-                  <input
-                    id="nominal"
-                    type="number"
-                    required
-                    min={1}
-                    step={1}
-                    placeholder="Contoh: 35000"
-                    value={formNominal}
-                    onChange={(e) => setFormNominal(e.target.value)}
-                    className="bg-transparent border-none outline-none text-base font-display font-black tabular-nums text-zinc-950 dark:text-zinc-50 w-full placeholder-zinc-400"
-                  />
+              <form onSubmit={handleSubmitForm} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-display font-bold uppercase tracking-wider mb-1.5">
+                    Tipe Transaksi
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 bg-[#F3FAF6] dark:bg-[#0B1522] p-1 rounded-2xl border-2 border-[#0F1B2D]">
+                    <button
+                      type="button"
+                      onClick={() => setFormTipe("Pengeluaran")}
+                      className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-display font-extrabold transition cursor-pointer ${
+                        formTipe === "Pengeluaran"
+                          ? "bg-[#FFE8E6] text-[#0F1B2D] border-2 border-[#0F1B2D]"
+                          : "text-[#4A5B6B]"
+                      }`}
+                    >
+                      <ArrowUpRight className="w-4 h-4 stroke-[2.6]" />
+                      <span>Pengeluaran</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormTipe("Pemasukan")}
+                      className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-display font-extrabold transition cursor-pointer ${
+                        formTipe === "Pemasukan"
+                          ? "bg-[#34D3A5] text-[#0F1B2D] border-2 border-[#0F1B2D]"
+                          : "text-[#4A5B6B]"
+                      }`}
+                    >
+                      <ArrowDownLeft className="w-4 h-4 stroke-[2.6]" />
+                      <span>Pemasukan</span>
+                    </button>
+                  </div>
                 </div>
-                {formNominal && Number(formNominal) > 0 && (
-                  <p className="text-[11px] font-display font-bold text-zinc-600 dark:text-zinc-400 mt-1 tabular-nums">
-                    {formatRupiah(Number(formNominal))}
-                  </p>
-                )}
-              </div>
 
-              {/* Deskripsi */}
-              <div>
-                <label
-                  htmlFor="deskripsi"
-                  className="block text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
-                >
-                  Deskripsi
-                </label>
-                <input
-                  id="deskripsi"
-                  type="text"
-                  required
-                  placeholder="Contoh: Makan siang nasi padang"
-                  value={formDeskripsi}
-                  onChange={(e) => setFormDeskripsi(e.target.value)}
-                  className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 outline-none font-medium shadow-brutal-sm transition"
-                />
-              </div>
-
-              {/* Tanggal & Dompet */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label
-                    htmlFor="tanggal"
-                    className="block text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+                    htmlFor="nominal"
+                    className="block text-xs font-display font-bold uppercase tracking-wider mb-1"
                   >
-                    Tanggal
+                    Nominal (Rp)
+                  </label>
+                  <div className="bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[#34D3A5]">
+                    <input
+                      id="nominal"
+                      type="number"
+                      required
+                      min={1}
+                      step={1}
+                      placeholder="Contoh: 35000"
+                      value={formNominal}
+                      onChange={(e) => setFormNominal(e.target.value)}
+                      className="bg-transparent border-none outline-none text-base font-display font-extrabold tabular-nums w-full"
+                    />
+                  </div>
+                  {formNominal && Number(formNominal) > 0 && (
+                    <p className="text-[11px] font-display font-bold text-[#0E7C66] dark:text-[#34D3A5] mt-1 tabular-nums">
+                      {formatRupiah(Number(formNominal))}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="deskripsi"
+                    className="block text-xs font-display font-bold uppercase tracking-wider mb-1"
+                  >
+                    Deskripsi
                   </label>
                   <input
-                    id="tanggal"
-                    type="date"
+                    id="deskripsi"
+                    type="text"
                     required
-                    value={formTanggal}
-                    onChange={(e) => setFormTanggal(e.target.value)}
-                    className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none font-mono font-bold shadow-brutal-sm transition"
+                    placeholder="Contoh: Makan siang nasi padang"
+                    value={formDeskripsi}
+                    onChange={(e) => setFormDeskripsi(e.target.value)}
+                    className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none font-medium"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label
+                      htmlFor="tanggal"
+                      className="block text-xs font-display font-bold uppercase tracking-wider mb-1"
+                    >
+                      Tanggal
+                    </label>
+                    <input
+                      id="tanggal"
+                      type="date"
+                      required
+                      value={formTanggal}
+                      onChange={(e) => setFormTanggal(e.target.value)}
+                      className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3 py-2 text-xs outline-none font-mono font-bold"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="dompet"
+                      className="block text-xs font-display font-bold uppercase tracking-wider mb-1"
+                    >
+                      Dompet / Rekening
+                    </label>
+                    <select
+                      id="dompet"
+                      value={formDompet}
+                      onChange={(e) => setFormDompet(e.target.value)}
+                      className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3 py-2 text-xs outline-none font-display font-bold"
+                    >
+                      {wallets.map((w) => (
+                        <option key={w.id} value={w.nama}>
+                          {w.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>
                   <label
-                    htmlFor="dompet"
-                    className="block text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+                    htmlFor="kategori"
+                    className="block text-xs font-display font-bold uppercase tracking-wider mb-1"
                   >
-                    Dompet / Rekening
+                    Kategori
                   </label>
                   <select
-                    id="dompet"
-                    value={formDompet}
-                    onChange={(e) => setFormDompet(e.target.value)}
-                    className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none font-display font-bold shadow-brutal-sm transition"
+                    id="kategori"
+                    value={formKategori}
+                    onChange={(e) => setFormKategori(e.target.value)}
+                    className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3 py-2 text-xs outline-none font-display font-bold"
                   >
-                    {wallets.map((w) => (
-                      <option key={w.id} value={w.nama}>
-                        {w.nama}
+                    {availableCategories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
                       </option>
                     ))}
                   </select>
                 </div>
-              </div>
 
-              {/* Kategori */}
-              <div>
-                <label
-                  htmlFor="kategori"
-                  className="block text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
-                >
-                  Kategori
-                </label>
-                <select
-                  id="kategori"
-                  value={formKategori}
-                  onChange={(e) => setFormKategori(e.target.value)}
-                  className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none font-display font-bold shadow-brutal-sm transition"
-                >
-                  {availableCategories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-4 flex items-center justify-end gap-3 border-t-2 border-zinc-100 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setIsFormModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-display font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm btn-brutal transition cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex items-center gap-1.5 bg-[#FFE600] hover:bg-[#ffe81a] text-[#121212] font-display font-black border-2 border-[#121212] shadow-brutal btn-brutal px-5 py-2.5 rounded-xl text-xs transition cursor-pointer disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Menyimpan...</span>
-                    </>
-                  ) : (
-                    <span>
-                      {editingTransaction ? "Simpan Perubahan" : "Simpan Transaksi"}
-                    </span>
-                  )}
-                </button>
-              </div>
-            </form>
+                <div className="pt-4 flex items-center justify-end gap-3 border-t border-dashed border-[#19A98A]/40">
+                  <button
+                    type="button"
+                    onClick={() => setIsFormModalOpen(false)}
+                    className="dompi-btn px-4 py-2.5 rounded-2xl text-xs font-display font-bold bg-white dark:bg-[#16324F] cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="dompi-btn flex items-center gap-1.5 bg-[#34D3A5] hover:bg-[#19A98A] text-[#0F1B2D] font-display font-extrabold px-5 py-2.5 rounded-2xl text-xs cursor-pointer disabled:opacity-50"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Menyimpan...</span>
+                      </>
+                    ) : (
+                      <span>
+                        {editingTransaction ? "Simpan Perubahan" : "Simpan Transaksi"}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* MODAL: Konfirmasi Hapus */}
       {deletingTransaction && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl p-6 shadow-brutal-xl relative text-zinc-900 dark:text-zinc-100">
-            <h3 className="text-lg font-black font-display mb-1 text-zinc-950 dark:text-zinc-50">
-              Hapus Transaksi?
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 font-medium">
-              Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini tidak dapat
-              dibatalkan.
+        <div className="fixed inset-0 bg-[#0F1B2D]/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-[#12243A] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-[26px] p-6 shadow-[6px_6px_0_#0F1B2D] animate-pop">
+            <h3 className="text-lg font-extrabold font-display mb-1">Hapus Transaksi?</h3>
+            <p className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC] leading-relaxed mb-4 font-medium">
+              Apakah kamu yakin ingin menghapus transaksi ini? Tindakan ini tidak dapat dibatalkan.
             </p>
 
-            <div className="bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-800 rounded-xl p-3.5 mb-4 text-xs space-y-1 shadow-brutal-sm font-mono">
-              <p className="font-bold text-zinc-950 dark:text-zinc-50">{deletingTransaction.deskripsi}</p>
-              <p className="text-zinc-500 text-[11px] font-sans">
+            <div className="bg-[#F3FAF6] dark:bg-[#0B1522] border-[1.5px] border-dashed border-[#19A98A] rounded-2xl p-3.5 mb-4 text-xs space-y-1">
+              <p className="font-bold">{deletingTransaction.deskripsi}</p>
+              <p className="text-[#4A5B6B] dark:text-[#9BB4CC] text-[11px]">
                 {deletingTransaction.tanggal} • {deletingTransaction.kategori} (
-                {deletingTransaction.dompet || "Tunai"})
+                {deletingTransaction.dompet || "Cash"})
               </p>
-              <p className="font-display font-black text-sm text-[#FF4365] pt-1">
+              <p className="font-display font-extrabold text-sm pt-1">
                 {deletingTransaction.tipe === "Pemasukan" ? "+" : "-"}
                 {formatRupiah(Number(deletingTransaction.nominal))}
               </p>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 border-t-2 border-zinc-100 dark:border-zinc-800 pt-3">
+            <div className="flex items-center justify-end gap-2.5 border-t border-dashed border-[#19A98A]/40 pt-3">
               <button
                 type="button"
                 onClick={() => setDeletingTransaction(null)}
-                className="px-4 py-2 rounded-xl text-xs font-display font-bold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm btn-brutal transition cursor-pointer"
+                className="dompi-btn px-4 py-2 rounded-2xl text-xs font-display font-bold bg-white dark:bg-[#16324F] cursor-pointer"
               >
                 Batal
               </button>
@@ -899,7 +911,7 @@ export default function TransaksiClient({
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 bg-[#FF4365] hover:bg-[#ff2b52] text-white font-display font-black border-2 border-[#121212] shadow-brutal btn-brutal px-4 py-2 rounded-xl text-xs transition cursor-pointer disabled:opacity-50"
+                className="dompi-btn flex items-center gap-1.5 bg-[#FF7A70] text-[#0F1B2D] font-display font-extrabold px-4 py-2 rounded-2xl text-xs cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -914,6 +926,6 @@ export default function TransaksiClient({
           </div>
         </div>
       )}
-    </div>
+    </AppLayout>
   )
 }

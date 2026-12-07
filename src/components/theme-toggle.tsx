@@ -17,7 +17,9 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <div className={`rounded-xl border-2 border-[#121212] dark:border-zinc-700 ${sizeClass} ${className}`} />
+      <div
+        className={`rounded-full border-2 border-[#0F1B2D] dark:border-[#2A4766] ${sizeClass} ${className}`}
+      />
     )
   }
 
@@ -29,12 +31,12 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
       title={isDark ? 'Mode Terang' : 'Mode Gelap'}
-      className={`inline-flex items-center justify-center rounded-xl border-2 border-[#121212] dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-brutal-sm btn-brutal transition cursor-pointer ${sizeClass} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full border-2 border-[#0F1B2D] dark:border-[#2A4766] bg-white dark:bg-[#16324F] text-[#0F1B2D] dark:text-[#F3FAF6] dompi-btn cursor-pointer ${sizeClass} ${className}`}
     >
       {isDark ? (
-        <Sun className="w-4 h-4 stroke-[2.5]" />
+        <Sun className="w-4 h-4 stroke-[2.4]" />
       ) : (
-        <Moon className="w-4 h-4 stroke-[2.5]" />
+        <Moon className="w-4 h-4 stroke-[2.4]" />
       )}
     </button>
   )

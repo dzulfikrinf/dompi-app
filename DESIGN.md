@@ -1,219 +1,273 @@
----
-name: Neo-Brutalist Financial Pulse
-colors:
-  surface: '#fbf9f4'
-  surface-dim: '#dbdad5'
-  surface-bright: '#fbf9f4'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#f5f3ee'
-  surface-container: '#efeee9'
-  surface-container-high: '#eae8e3'
-  surface-container-highest: '#e4e2de'
-  on-surface: '#1b1c19'
-  on-surface-variant: '#4b4731'
-  inverse-surface: '#30312e'
-  inverse-on-surface: '#f2f1ec'
-  outline: '#7c775f'
-  outline-variant: '#cdc7aa'
-  surface-tint: '#6a5f00'
-  primary: '#6a5f00'
-  on-primary: '#ffffff'
-  primary-container: '#ffe600'
-  on-primary-container: '#726600'
-  inverse-primary: '#dec800'
-  secondary: '#006970'
-  on-secondary: '#ffffff'
-  secondary-container: '#00eefc'
-  on-secondary-container: '#00686f'
-  tertiary: '#be023b'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#ffdcdd'
-  on-tertiary-container: '#c81242'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#fde400'
-  primary-fixed-dim: '#dec800'
-  on-primary-fixed: '#201c00'
-  on-primary-fixed-variant: '#504700'
-  secondary-fixed: '#7df4ff'
-  secondary-fixed-dim: '#00dbe9'
-  on-secondary-fixed: '#002022'
-  on-secondary-fixed-variant: '#004f54'
-  tertiary-fixed: '#ffdadb'
-  tertiary-fixed-dim: '#ffb2b7'
-  on-tertiary-fixed: '#40000e'
-  on-tertiary-fixed-variant: '#91002b'
-  background: '#fbf9f4'
-  on-background: '#1b1c19'
-  surface-variant: '#e4e2de'
-typography:
-  headline-xl:
-    fontFamily: Space Grotesk
-    fontSize: 48px
-    fontWeight: '700'
-    lineHeight: 56px
-    letterSpacing: -0.03em
-  headline-xl-mobile:
-    fontFamily: Space Grotesk
-    fontSize: 34px
-    fontWeight: '700'
-    lineHeight: 40px
-    letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: Space Grotesk
-    fontSize: 36px
-    fontWeight: '700'
-    lineHeight: 44px
-    letterSpacing: -0.02em
-  headline-lg-mobile:
-    fontFamily: Space Grotesk
-    fontSize: 28px
-    fontWeight: '700'
-    lineHeight: 34px
-    letterSpacing: -0.01em
-  headline-md:
-    fontFamily: Space Grotesk
-    fontSize: 24px
-    fontWeight: '700'
-    lineHeight: 32px
-    letterSpacing: -0.01em
-  headline-sm:
-    fontFamily: Space Grotesk
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: 28px
-  body-lg:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 18px
-    fontWeight: '500'
-    lineHeight: 28px
-  body-md:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 16px
-    fontWeight: '400'
-    lineHeight: 24px
-  body-sm:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 20px
-  label-lg:
-    fontFamily: Space Grotesk
-    fontSize: 15px
-    fontWeight: '700'
-    lineHeight: 20px
-    letterSpacing: 0.04em
-  label-md:
-    fontFamily: Space Grotesk
-    fontSize: 13px
-    fontWeight: '700'
-    lineHeight: 18px
-    letterSpacing: 0.05em
-  label-sm:
-    fontFamily: Space Grotesk
-    fontSize: 11px
-    fontWeight: '700'
-    lineHeight: 16px
-    letterSpacing: 0.06em
-  tabular-amount:
-    fontFamily: Space Grotesk
-    fontSize: 22px
-    fontWeight: '700'
-    lineHeight: 28px
-    letterSpacing: -0.01em
-rounded:
-  sm: 0.25rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
-  full: 9999px
-spacing:
-  gutter: 1rem
-  gutter-desktop: 1.5rem
-  margin: 1rem
-  margin-tablet: 1.5rem
-  margin-desktop: 2rem
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 1rem
-  space-lg: 1.5rem
-  space-xl: 2rem
-  space-2xl: 3rem
+# Dompi Design System
+**Version:** 2.0
+**Product:** `dompi.` — Asisten Cerdas Pencatat Keuangan Pribadi
+**Design direction:** Modern · Friendly · Minimal · Trustworthy
+**Tagline:** Catat duit tanpa drama.
+
 ---
 
-## Brand & Style
-The design system delivers an unapologetic, high-energy Neo-Brutalism aesthetic engineered specifically for modern Indonesian personal finance management. The brand personality is optimistic, proactive, transparent, and electric—demystifying money management for digitally savvy millennials and Gen Z. By ditching corporate austerity in favor of tactile sticker culture, comic-book punchiness, and razor-sharp clarity, the experience transforms everyday budgeting and AI financial coaching into an engaging daily ritual.
+## 1. Brand Foundation
 
-The visual style merges stark graphic comic contrasts with structured product utility:
-- **Neo-Brutalist Tactility:** Crisp solid strokes (2px to 3.5px), zero-blur directional offset drop shadows, and high-impact surface color blocking.
-- **Vibrant Pop Utility:** Hyper-saturated accent fills anchored firmly against a warm, grounded cream foundation.
-- **Indonesian Tone & Vernacular:** Friendly, empowering conversational cues delivered through clean visual stickers and structured conversational components.
+### Brand Idea
+`dompi.` membantu pengguna mencatat, memahami, dan mengelola keuangan sehari-hari lewat chat maupun antarmuka web yang tenang—tanpa membuat urusan finansial terasa rumit atau mengintimidasi.
 
-## Colors
-The palette leverages high-voltage primaries balanced against a tactile cream canvas and deep ink accents:
+### Brand Attributes
+- **Clear:** Informasi keuangan dan saldo langsung mudah dipindai.
+- **Trustworthy:** Angka, status, privasi tanpa login bank, dan aksi disajikan secara konsisten.
+- **Friendly:** Bahasa Indonesia sehari-hari yang santai (`kamu`), hangat, dan tidak menghakimi.
+- **Focused:** Mengutamakan hal penting (catat cepat, saldo dompet, arus kas), menghindari dekorasi berlebihan.
+- **Practical:** Setiap layar dan chat membantu pengguna langsung mengambil tindakan.
 
-- **Primary (`#FFE600` - Pop Electric Yellow):** Used for primary call-to-actions, core AI insight callouts, and key highlight banners. Emphasizes urgency and instant clarity without alarmist friction.
-- **Secondary (`#00F0FF` - Vibrant Cyan):** Represents automated actions, category badges, connected e-wallets/bank feeds, and interactive secondary triggers.
-- **Tertiary (`#FF4365` - Vibrant Coral Pink):** Highlights expense alerts, critical warnings, negative cashflow trends, and playful sticker accents.
-- **Accent Green (`#00FF66` - Punchy Neon Green):** Dedicated indicator for income, positive balances, safe spending limits, and successful transactions.
-- **Neutral Surface (`#FFFDF8` - Tactile Cream):** Off-white base canvas preventing visual fatigue caused by pure white screens under saturated neons.
-- **Ink Black (`#121212` - Deep Obsidian):** The structural backbone used for heavy borders (2px–3.5px), crisp typography, iconography, and zero-blur offset drop shadows.
+### Voice & Tone
+Gunakan Bahasa Indonesia yang ringkas, hangat, dan langsung dengan sapaan `kamu`.
 
-## Typography
-The typography pairing contrasts the expressive, architectural geometry of Space Grotesk for prominent headlines, labels, and financial figures with the clarity and human warmth of Plus Jakarta Sans for reading and conversational flows:
+| Do | Avoid |
+|---|---|
+| “Pengeluaran bulan ini” | “Analisis eksistensi finansial Anda” |
+| “Transaksi berhasil disimpan” | “Yeayyy uangmu tercatat!!!” |
+| “Belum ada transaksi” | “Data tidak ditemukan!!!” |
+| “Coba catat jajan pertamamu” | “Anda wajib memasukkan data” |
 
-- **Numerical Hierarchy & Currency:** Space Grotesk is set to tabular numbers (`tnum`) for all Rupiah (`Rp`) currency displays, transaction lists, and financial analytics to ensure precise visual alignment down decimals and zeros.
-- **Uppercase Labels:** Badges, interactive tags, and micro-headers default to Space Grotesk Bold uppercase with deliberate positive letter tracking, producing an editorial, sticker-like character.
-- **Body Text:** Plus Jakarta Sans ensures long conversational AI explanations and transaction histories remain readable without visual vibration.
+Gunakan nada positif dan netral. Jangan mempermalukan pengguna karena pengeluaran tinggi atau saldo rendah.
 
-## Layout & Spacing
-The layout leverages a responsive fluid-grid structure engineered for rapid financial skimming:
+---
 
-- **Mobile (default, up to 767px):** 4-column fluid layout with a `1rem` outer canvas margin and `1rem` gutters. Elements stack vertically, prioritizing balance displays, daily action prompts, and transaction feeds.
-- **Tablet (768px – 1023px):** 8-column layout with `1.5rem` margins and gutters. Supports two-column modular arrangements for summary metric cards alongside AI recommendation feeds.
-- **Desktop (1024px and above):** 12-column layout capped at a maximum width of `1280px`, centered with `2rem` margins and `1.5rem` gutters. Accommodates multi-pane split workflows (e.g., chat sidebar, multi-account overview, deep transaction analytics).
-- **Spatial Rhythm:** Component internals adhere to standard multiples of `0.5rem` (8px), maintaining structured, breathable separation between hard-bordered elements.
+## 2. Logo & Identity
 
-## Elevation & Depth
-In alignment with Neo-Brutalist principles, depth is purely physical and mechanical rather than atmospheric:
+### Primary Wordmark
+- Tulis nama brand sebagai **`dompi.`** dengan huruf kecil.
+- Gunakan sans-serif geometris (`Manrope`) dengan bobot `700` (Bold) atau `600` (SemiBold) dan letter-spacing `-0.03em`.
+- Jaga jarak dan proporsi yang konsisten.
+- Jangan menambahkan efek bevel, gradient mencolok, atau shadow berat.
 
-- **Hard Drop Shadows:** Layers convey elevation through crisp, zero-blur directional offset shadows in `#121212`. The default card elevation features `4px 4px 0px #121212`.
-- **Active & Pressed States:** Interactive elements physically depress upon interaction, shifting down and right via `transform: translate(2px, 2px)` while reducing shadow offset to `2px 2px 0px #121212`, or flattening completely (`0px 0px 0px #121212`) on full press.
-- **Modal & Floating Elevation:** Floating sheets, sticky navigation bars, and dialog modals utilize an emphasized offset of `6px 6px 0px #121212` with a `3px` solid stroke.
-- **Absence of Gradients and Blurs:** No frosted glass or soft gradient drop shadows are permitted. Visual separation relies strictly on solid fills, outlines, and offset planes.
+### App Icon (Monogram `D`)
+Konsep utama: monogram **D** yang sederhana dan mudah dikenali.
+- Bentuk dasar: *rounded square* (`radius.md` / proporsional `28%` dari ukuran sisi).
+- Latar: **Deep Navy** (`#172033`).
+- Simbol **D**: **Mint** (`#35C9A5`).
+- Pastikan tetap terbaca jelas pada ukuran `16–24 px` (favicon, mobile bar, tab browser).
 
-## Shapes
-To counterbalance the heavy visual weight of hard borders and offset shadows, elements use rounded geometry:
+### Clear Space & Logo Misuse
+- Sisakan ruang kosong minimal sebesar setengah tinggi simbol `D` (idealnya 1× tinggi simbol) di semua sisi logo.
+- Jangan mengubah rasio logo, memakai warna di luar palet tanpa alasan, menambahkan outline/glow dekoratif, atau menempatkan logo pada latar berkontras rendah.
 
-- **Border Radii:** Outer container cards, interactive panels, and primary banners use `rounded-lg` (1rem / 16px) or `rounded-md` (0.5rem / 8px) corners to provide a soft, tactile, neo-industrial silhouette.
-- **Pills for Badges & Stickers:** Status tags, currency indicators, and categorization chips utilize full pill contours (`rounded-full` / 9999px) paired with rigid 2px solid borders.
-- **Stroke Weights:** A consistent boundary rule applies across all surfaces:
-  - Default cards and input fields: `2px solid #121212`.
-  - Buttons, major summary cards, and focused elements: `2.5px` to `3px solid #121212`.
+---
 
-## Components
+## 3. Color System
 
-### Buttons
-- **Primary Button:** Background in Pop Electric Yellow (`#FFE600`), 2.5px solid `#121212` border, `4px 4px 0px #121212` shadow, font Space Grotesk Bold. Hover triggers a slight expansion or color shift to Vibrant Cyan (`#00F0FF`); active state translates `2px 2px` with a `2px 2px 0px` shadow.
-- **Secondary Button:** White or Cream background, 2.5px solid `#121212` border, identical shadow metrics.
-- **Danger Button:** Vibrant Coral Pink (`#FF4365`) background with crisp black text and borders.
+Warna utama `dompi.` adalah **Deep Navy** dan **Mint**. Navy membangun kepercayaan dan kestabilan; Mint menjadi aksen segar untuk aksi utama dan penanda aktif.
 
-### Badges & Category Chips
-- Styled as graphic stickers. Filled with vibrant tints (`#00F0FF`, `#FFE600`, `#00FF66`, `#FF4365`), bounded by a `2px solid #121212` outline, and paired with uppercase Space Grotesk micro-labels. Occasional subtle tilt angles (-1.5deg to +1.5deg) on dashboard summary badges reinforce the sticker metaphor.
+### Brand Colors
+| Token | Hex | Usage |
+|---|---|---|
+| `brand.navy` | `#172033` | Identitas utama, heading, sidebar/dark surface, teks di atas Mint |
+| `brand.mint` | `#35C9A5` | Primary action (CTA button), active highlight, simbol monogram `D` |
+| `brand.mint-dark` | `#168B70` | Mint untuk teks atau elemen kontras di atas background terang |
+| `brand.blue` | `#5B8DEF` | Informasi dan data sekunder |
+| `brand.lavender` | `#9B8AFB` | Aksen kategori |
 
-### Cards & Financial Containers
-- Solid Cream (`#FFFDF8`) or clean white background, surrounded by `2.5px solid #121212` and a `4px 4px 0px #121212` shadow.
-- Card headers feature clear separation through a `2px solid #121212` horizontal divider or high-contrast background fill.
+### Neutral Colors (Light Mode)
+| Token | Hex | Usage |
+|---|---|---|
+| `neutral.950` | `#172033` | Teks utama |
+| `neutral.800` | `#303B4F` | Teks sekunder kuat |
+| `neutral.600` | `#697386` | Teks sekunder |
+| `neutral.400` | `#AAB2C0` | Placeholder, ikon nonaktif |
+| `neutral.300` | `#D9DEE7` | Border kuat |
+| `neutral.200` | `#E8EBF1` | Border default & divider |
+| `neutral.100` | `#F5F7FA` | Background halaman / sekunder |
+| `neutral.0` | `#FFFFFF` | Surface kartu utama |
 
-### Input Fields & Controls
-- **Inputs:** Thick `2px solid #121212` border with `0.5rem` radius. Inactive background is pure white; active/focus state gains a vibrant `#00F0FF` or `#FFE600` `3px 3px 0px #121212` offset outline.
-- **Checkboxes & Radios:** Hand-drawn geometric aesthetic. Square with `3px` roundedness for checkboxes, circles for radios, each enclosed in `2px solid #121212`. Checked state fills with `#00FF66` or `#FFE600` containing a thick black checkmark.
+### Dark Mode Surfaces (Deep Navy Obsidian)
+| Token | Hex | Usage |
+|---|---|---|
+| `dark.canvas` | `#0B111E` | Background kanvas utama |
+| `dark.surface` | `#121A2B` | Surface kartu & panel utama |
+| `dark.elevated` | `#172033` | Elevated tile, input field, bubble aktif |
+| `dark.border` | `#23304A` | Border & divider |
+| `dark.border-strong` | `#2E3E5E` | Border hover/aktif |
+| `dark.text-primary` | `#F1F5F9` | Teks utama |
+| `dark.text-secondary` | `#94A3B8` | Teks sekunder |
+| `dark.text-muted` | `#64748B` | Placeholder & metadata |
 
-### AI Assistant Callouts (Smart Financial Coach)
-- Conversational cards wrapped in a `#FFE600` or `#00F0FF` solid stroke with a comic-style prompt badge ("💡 DOMPI TIPS" or "ANALISIS DOMPI"). Text set in Plus Jakarta Sans with bold contextual highlights for Rupiah targets and savings percentages.
+### Semantic Colors
+| Token | Light | Dark | Usage |
+|---|---|---|---|
+| `success` | `#16845B` on `#E5F5ED` | `#35C9A5` on `#132D28` | Berhasil, pemasukan, surplus |
+| `danger` | `#D94B4B` on `#FCECEC` | `#F87171` on `#321B22` | Error, pengeluaran/defisit bila perlu |
+| `warning` | `#A96B12` on `#FFF3D9` | `#FBBF24` on `#2F2614` | Peringatan, mendekati batas |
+| `info` | `#356BCB` on `#EAF1FF` | `#60A5FA` on `#172540` | Informasi, status netral aktif |
 
-### Transaction Lists
-- Row items separated by crisp `2px solid #121212` bottom borders or individual micro-cards. Left avatars feature category stickers with neon fills; right values display bold tabular Space Grotesk numbers (+Rp untuk pemasukan in `#00FF66`, -Rp untuk pengeluaran in `#FF4365` or `#121212`).
+### Color Usage Rules
+- **Mint adalah aksen dan warna aksi utama**, bukan warna untuk semua elemen.
+- Gunakan teks **Deep Navy (`#172033`)** di atas background **Mint (`#35C9A5`)** agar kontras tetap memenuhi WCAG AA/AAA.
+- Jangan mengandalkan warna saja untuk pemasukan/pengeluaran/status—selalu sertakan tanda (`+`/`−`), label, dan ikon.
+- **Distribusi yang disarankan:** 60% neutral surfaces · 25% Deep Navy & teks · 10% Mint · 5% semantic & category accents.
+
+---
+
+## 4. Typography
+
+### Font Family
+- **Primary (`--font-heading`):** `Manrope` — headings, brand wordmark `dompi.`, nominal saldo, KPI, dan angka tabular.
+- **Secondary (`--font-body`):** `DM Sans` — body text, percakapan chat, label, form, dan tabel.
+- Fallback: `system-ui, sans-serif`.
+
+### Type Scale
+| Token | Size / Line Height | Weight | Usage |
+|---|---|---|---|
+| `display` | `36 / 44 px` | `700` | Hero balance / Landing headline |
+| `h1` | `30 / 38 px` | `700` | Page title |
+| `h2` | `24 / 32 px` | `700` | Section title |
+| `h3` | `20 / 28 px` | `600` | Card title |
+| `h4` | `16 / 24 px` | `600` | Component heading |
+| `body-lg` | `16 / 24 px` | `400` | Important body / subheadline |
+| `body` | `14 / 22 px` | `400` | Default body & chat bubble |
+| `body-sm` | `13 / 20 px` | `400` | Supporting text |
+| `caption` | `12 / 16 px` | `500` | Metadata & timestamps |
+| `overline` | `11 / 16 px` | `600` | Small category label |
+
+### Typography Rules
+- Gunakan *sentence case*, bukan ALL CAPS untuk heading.
+- Wajib aktifkan `tabular-nums` (`font-variant-numeric: tabular-nums`) untuk seluruh nominal Rupiah, persentase, dan angka statistik.
+- Format mata uang mengikuti **EYD / PUEBI**: `Rp1.250.000` (tanpa spasi dan tanpa titik setelah `Rp`), negatif `−Rp250.000`, persen `12,5%`, tanggal `2 Des 2026`.
+
+---
+
+## 5. Spacing, Shape & Elevation
+
+### Spacing (4 px Base Grid)
+`4px` (`space.1`) · `8px` (`space.2`) · `12px` (`space.3`) · `16px` (`space.4`) · `20px` (`space.5`) · `24px` (`space.6`) · `32px` (`space.8`) · `40px` (`space.10`) · `48px` (`space.12`) · `64px` (`space.16`).
+
+- Desktop content max width: `1440 px` (padding `32 px`; tablet `24 px`; mobile `16 px`).
+- Desktop sidebar: `248 px` expanded / `76 px` collapsed (atau rail navigasi ramping + bottom bar di mobile `< 1024px`).
+
+### Radius & Borders
+- `radius.sm`: `6 px` (tag/badge kecil)
+- `radius.md`: `10 px` (input, tombol)
+- `radius.lg`: `14 px` (card standar)
+- `radius.xl`: `20 px` (feature card, dialog)
+- `radius.2xl`: `24 px` (hero surface)
+- `radius.full`: `999 px` (pill CTA, avatar)
+- Border default Light: `1px solid #E8EBF1` (strong: `#D9DEE7`); Dark: `1px solid #23304A`.
+- Focus state: `2px` Mint (`#35C9A5`) focus ring.
+
+### Shadows
+Gunakan shadow tipis dan terukur (hindari drop shadow tebal atau glow berlebihan):
+- `shadow.sm`: `0 1px 2px rgba(23, 32, 51, 0.06)`
+- `shadow.md`: `0 4px 12px rgba(23, 32, 51, 0.08)`
+- `shadow.lg`: `0 12px 32px rgba(23, 32, 51, 0.12)`
+
+---
+
+## 6. Iconography, Mascot & Component Rules
+
+- **Icons:** Lucide outline konsisten (`16`, `20`, `24 px`, stroke `1.75–2 px`).
+- **Mascot:** Maskot karakter dompet 2D (ramah, tenang, menyemangati) digunakan terbatas di *empty state*, *onboarding*, dan *lightweight success moments*—tidak menumpuk di setiap kartu metrik.
+- **Buttons:**
+  - **Primary:** Mint `#35C9A5` background, Deep Navy `#172033` text (Small `32 px`, Medium `40 px`, Large `48 px`).
+  - **Secondary:** White (`#FFFFFF`) / Dark Surface (`#172033`) dengan border netral.
+  - **Tertiary:** Transparent dengan teks Navy / Light text.
+  - **Danger:** Soft danger background atau teks `#D94B4B`.
+- **Dompi-Specific Patterns:**
+  - **Dompi Chat (`/chat`):** Composer chat + contoh perintah cepat + *Parsed Ledger Card* (menampilkan beberapa item transaksi yang terpecah dari satu pesan) + tombol aksi langsung (`Batalkan (Undo)` & `Buka di Transaksi`).
+  - **Multi-Dompet (`/dompet`):** Kartu saldo utama Deep Navy (`#172033`) dengan *stacked peek* Mint (`#35C9A5`), pemisahan jelas Cash / Bank / e-Wallet / Investasi, dan form transfer antar-dompet yang tidak mengacaukan total pengeluaran.
+  - **Telegram Sync (`@dompi25_bot`):** Badge status koneksi (`Tersambung` / `Belum Terhubung`) dan pesan privasi bahwa Dompi tidak pernah meminta password m-Banking.
+  - **Laporan (`/laporan`):** Skor kesehatan keuangan, grafik arus kas, analisis pos boros (Pareto 80/20), dan tombol unduh CSV.
+
+---
+
+## 7. Application Structure & Navigation
+
+1. **Beranda (`/beranda`)** — Ringkasan total saldo, aksi cepat, pemasukan/pengeluaran, pos terbesar, transaksi terbaru, dan kartu Chat & Telegram.
+2. **Transaksi (`/transaksi`)** — Filter, ringkasan mutasi, daftar catatan, dan form tambah cepat.
+3. **Dompi Chat (`/chat`)** — Asisten AI pencatat bahasa sehari-hari, saldo dompet terkini, dan contoh perintah cepat.
+4. **Dompet (`/dompet`)** — Pengelolaan dompet/rekening, transfer saldo antar-dompet, dan riwayat penyesuaian.
+5. **Laporan (`/laporan`)** — Skor kesehatan finansial, perbandingan masuk vs keluar, kategori terbesar, dan ekspor CSV.
+6. **Pengaturan (`/pengaturan`)** — Integrasi Bot Telegram `@dompi25_bot`, mode Terang/Gelap, preferensi format, dan profil akun.
+
+---
+
+## 8. Design Tokens (Starter CSS)
+
+```css
+:root {
+  /* Brand */
+  --color-brand-navy: #172033;
+  --color-brand-mint: #35C9A5;
+  --color-brand-mint-dark: #168B70;
+  --color-brand-blue: #5B8DEF;
+  --color-brand-lavender: #9B8AFB;
+
+  /* Neutral (Light) */
+  --color-bg-canvas: #F5F7FA;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-subtle: #F5F7FA;
+  --color-text-primary: #172033;
+  --color-text-secondary: #303B4F;
+  --color-text-muted: #697386;
+  --color-text-placeholder: #AAB2C0;
+  --color-border-default: #E8EBF1;
+  --color-border-strong: #D9DEE7;
+
+  /* Semantic */
+  --color-success: #16845B;
+  --color-success-bg: #E5F5ED;
+  --color-danger: #D94B4B;
+  --color-danger-bg: #FCECEC;
+  --color-warning: #A96B12;
+  --color-warning-bg: #FFF3D9;
+  --color-info: #356BCB;
+  --color-info-bg: #EAF1FF;
+
+  /* Typography */
+  --font-heading: "Manrope", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.06);
+  --shadow-md: 0 4px 12px rgba(23, 32, 51, 0.08);
+  --shadow-lg: 0 12px 32px rgba(23, 32, 51, 0.12);
+}
+
+.dark {
+  --color-bg-canvas: #0B111E;
+  --color-bg-surface: #121A2B;
+  --color-bg-subtle: #172033;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-text-placeholder: #64748B;
+  --color-border-default: #23304A;
+  --color-border-strong: #2E3E5E;
+
+  --color-success: #35C9A5;
+  --color-success-bg: #132D28;
+  --color-danger: #F87171;
+  --color-danger-bg: #321B22;
+  --color-warning: #FBBF24;
+  --color-warning-bg: #2F2614;
+  --color-info: #60A5FA;
+  --color-info-bg: #172540;
+}
+```

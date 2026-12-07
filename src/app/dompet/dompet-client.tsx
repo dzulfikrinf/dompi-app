@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import AppLayout from '@/components/layout/app-layout'
 import {
   Wallet,
@@ -19,6 +20,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   PiggyBank,
+  ArrowLeftRight,
 } from 'lucide-react'
 import {
   WalletRecord,
@@ -29,6 +31,7 @@ import {
   createWalletAction,
   updateWalletAction,
   deleteWalletAction,
+  transferWalletAction,
 } from './actions'
 
 type TransactionMini = {
@@ -44,6 +47,8 @@ type DompetClientProps = {
   userEmail?: string
 }
 
+const CARD_BG_PALETTE = ['#16324F', '#0E7C66', '#1F3A5F', '#2C3E50']
+
 const formatRupiah = (angka: number) => {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -55,21 +60,26 @@ const formatRupiah = (angka: number) => {
 function getWalletIcon(tipe: string) {
   const lower = tipe.toLowerCase()
   if (lower.includes('bank') || lower.includes('rekening')) {
-    return <Building2 className="w-5 h-5 text-zinc-900 dark:text-zinc-100 stroke-[2.5]" />
+    return <Building2 className="w-5 h-5 text-[#0F1B2D] stroke-[2.5]" />
   }
-  if (lower.includes('digital') || lower.includes('e-wallet') || lower.includes('gopay') || lower.includes('ovo')) {
-    return <Smartphone className="w-5 h-5 text-zinc-900 dark:text-zinc-100 stroke-[2.5]" />
+  if (
+    lower.includes('digital') ||
+    lower.includes('e-wallet') ||
+    lower.includes('gopay') ||
+    lower.includes('ovo')
+  ) {
+    return <Smartphone className="w-5 h-5 text-[#0F1B2D] stroke-[2.5]" />
   }
   if (lower.includes('investasi') || lower.includes('reksa') || lower.includes('saham')) {
-    return <TrendingUp className="w-5 h-5 text-zinc-900 dark:text-zinc-100 stroke-[2.5]" />
+    return <TrendingUp className="w-5 h-5 text-[#0F1B2D] stroke-[2.5]" />
   }
   if (lower.includes('fisik') || lower.includes('tunai') || lower.includes('cash')) {
-    return <Banknote className="w-5 h-5 text-zinc-900 dark:text-zinc-100 stroke-[2.5]" />
+    return <Banknote className="w-5 h-5 text-[#0F1B2D] stroke-[2.5]" />
   }
   if (lower.includes('kredit')) {
-    return <CreditCard className="w-5 h-5 text-zinc-900 dark:text-zinc-100 stroke-[2.5]" />
+    return <CreditCard className="w-5 h-5 text-[#0F1B2D] stroke-[2.5]" />
   }
-  return <Wallet className="w-5 h-5 text-zinc-900 dark:text-zinc-100 stroke-[2.5]" />
+  return <Wallet className="w-5 h-5 text-[#0F1B2D] stroke-[2.5]" />
 }
 
 export default function DompetClient({
@@ -77,12 +87,21 @@ export default function DompetClient({
   transactions,
   userEmail,
 }: DompetClientProps) {
+  const router = useRouter()
   const [wallets, setWallets] = useState<WalletRecord[]>(initialWallets)
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingWallet, setEditingWallet] = useState<WalletRecord | null>(null)
   const [deletingWallet, setDeletingWallet] = useState<WalletRecord | null>(null)
+
+  // Transfer Modal State
+  const [isTransferOpen, setIsTransferOpen] = useState(false)
+  const [transferFrom, setTransferFrom] = useState('')
+  const [transferTo, setTransferTo] = useState('')
+  const [transferAmount, setTransferAmount] = useState('250000')
+  const [transferNote, setTransferNote] = useState('')
+  const [isTransferring, setIsTransferring] = useState(false)
 
   // Form State
   const [formNama, setFormNama] = useState('')
@@ -104,7 +123,6 @@ export default function DompetClient({
     }, 4000)
   }
 
-  // Hitung saldo awal dan saldo terkini setiap dompet
   const {
     walletsWithBalance,
     totalSaldoAwal,
@@ -115,7 +133,6 @@ export default function DompetClient({
     return calculateWalletBalances(wallets, transactions)
   }, [wallets, transactions])
 
-  // Buka Modal Tambah
   const handleOpenCreateModal = () => {
     setEditingWallet(null)
     setFormNama('')
@@ -125,7 +142,6 @@ export default function DompetClient({
     setIsModalOpen(true)
   }
 
-  // Buka Modal Edit
   const handleOpenEditModal = (wallet: WalletRecord) => {
     setEditingWallet(wallet)
     setFormNama(wallet.nama)
@@ -135,7 +151,52 @@ export default function DompetClient({
     setIsModalOpen(true)
   }
 
-  // Simpan Form (Create / Update)
+  const handleOpenTransferModal = () => {
+    if (walletsWithBalance.length < 2) {
+      showFeedback('error', 'Minimal diperlukan 2 dompet untuk melakukan transfer saldo.')
+      return
+    }
+    setTransferFrom(walletsWithBalance[0].nama)
+    setTransferTo(walletsWithBalance[1].nama)
+    setTransferAmount('250000')
+    setTransferNote('')
+    setIsTransferOpen(true)
+  }
+
+  const handleSubmitTransfer = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const amt = Number(transferAmount)
+    if (!transferFrom || !transferTo || transferFrom === transferTo) {
+      showFeedback('error', 'Pilih 2 dompet yang berbeda.')
+      return
+    }
+    if (!amt || amt <= 0) {
+      showFeedback('error', 'Nominal transfer harus lebih dari 0.')
+      return
+    }
+
+    setIsTransferring(true)
+    try {
+      const res = await transferWalletAction({
+        fromWalletName: transferFrom,
+        toWalletName: transferTo,
+        nominal: amt,
+        catatan: transferNote.trim() || undefined,
+      })
+      if (res.success) {
+        setIsTransferOpen(false)
+        showFeedback('success', `Transfer ${formatRupiah(amt)} ke ${transferTo} berhasil!`)
+        router.refresh()
+      } else {
+        showFeedback('error', res.error || 'Gagal memproses transfer saldo.')
+      }
+    } catch {
+      showFeedback('error', 'Terjadi kesalahan saat memproses transfer.')
+    } finally {
+      setIsTransferring(false)
+    }
+  }
+
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault()
     setFormError(null)
@@ -156,7 +217,6 @@ export default function DompetClient({
 
     try {
       if (editingWallet) {
-        // Update
         const res = await updateWalletAction(editingWallet.id, {
           nama: cleanNama,
           tipe: formTipe,
@@ -170,12 +230,9 @@ export default function DompetClient({
         }
 
         const updated = res.data
-        setWallets((prev) =>
-          prev.map((w) => (w.id === updated.id ? updated : w))
-        )
+        setWallets((prev) => prev.map((w) => (w.id === updated.id ? updated : w)))
         showFeedback('success', `Dompet "${updated.nama}" berhasil diperbarui!`)
       } else {
-        // Create
         const res = await createWalletAction({
           nama: cleanNama,
           tipe: formTipe,
@@ -194,6 +251,7 @@ export default function DompetClient({
       }
 
       setIsModalOpen(false)
+      router.refresh()
     } catch (err) {
       console.error(err)
       setFormError('Terjadi kesalahan jaringan saat menyimpan dompet.')
@@ -202,7 +260,6 @@ export default function DompetClient({
     }
   }
 
-  // Hapus Dompet
   const handleConfirmDelete = async () => {
     if (!deletingWallet) return
 
@@ -214,6 +271,7 @@ export default function DompetClient({
       } else {
         setWallets((prev) => prev.filter((w) => w.id !== deletingWallet.id))
         showFeedback('success', `Dompet "${deletingWallet.nama}" telah dihapus.`)
+        router.refresh()
       }
     } catch (err) {
       console.error(err)
@@ -226,25 +284,26 @@ export default function DompetClient({
 
   return (
     <AppLayout currentPath="/dompet" userEmail={userEmail}>
-      <div className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 animate-fade-in-up">
+      <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-fade-in-up">
         {/* Global Feedback Banner */}
         {feedback && (
           <div
-            className={`p-4 rounded-2xl flex items-center justify-between border-2 border-[#121212] shadow-brutal transition-all animate-slide-down ${
+            className={`p-4 rounded-2xl flex items-center justify-between border-2 border-[#0F1B2D] shadow-brutal transition-all ${
               feedback.type === 'success'
-                ? 'bg-[#00FF66] text-[#121212]'
-                : 'bg-rose-100 text-rose-950'
+                ? 'bg-[#34D3A5] text-[#0F1B2D]'
+                : 'bg-[#FFE8E6] text-[#0F1B2D]'
             }`}
           >
             <div className="flex items-center gap-3">
               {feedback.type === 'success' ? (
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0 stroke-[2.5]" />
+                <CheckCircle2 className="w-5 h-5 shrink-0 stroke-[2.5]" />
               ) : (
-                <AlertCircle className="w-5 h-5 flex-shrink-0 stroke-[2.5]" />
+                <AlertCircle className="w-5 h-5 shrink-0 stroke-[2.5]" />
               )}
               <p className="text-xs sm:text-sm font-display font-bold">{feedback.message}</p>
             </div>
             <button
+              type="button"
               onClick={() => setFeedback(null)}
               className="p-1 rounded-lg hover:bg-black/10 transition cursor-pointer"
             >
@@ -254,105 +313,128 @@ export default function DompetClient({
         )}
 
         {/* Header & Quick Action */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#121212] dark:border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-[#0F1B2D] dark:border-[#2A4766]">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-zinc-950 dark:text-zinc-50">
-              Manajemen Dompet & Rekening
+            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[#0F1B2D] dark:text-[#F3FAF6]">
+              Dompet Kamu
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-0.5 font-medium">
-              Atur seluruh rekening bank, e-wallet, dan pos tabungan Anda beserta saldo awal dan mutasinya.
+            <p className="text-xs sm:text-sm text-[#4A5B6B] dark:text-[#9BB4CC] mt-0.5 font-medium">
+              Kelola saldo di masing-masing kantong dompet, bank, dan e-wallet.
             </p>
           </div>
 
-          <button
-            onClick={handleOpenCreateModal}
-            className="flex items-center justify-center gap-1.5 bg-[#FFE600] hover:bg-[#ffe81a] text-[#121212] font-display font-extrabold border-2 border-[#121212] shadow-brutal btn-brutal py-2.5 px-4 rounded-xl transition cursor-pointer text-xs sm:text-sm"
-          >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Tambah Dompet Baru</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleOpenTransferModal}
+              className="dompi-btn flex items-center justify-center gap-1.5 bg-[#F2B544] hover:bg-[#e5a835] text-[#0F1B2D] font-display font-bold py-2.5 px-4 rounded-full cursor-pointer text-xs sm:text-sm"
+            >
+              <ArrowLeftRight className="w-4 h-4 stroke-[2.5]" />
+              <span>Transfer Antar Dompet</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="dompi-btn flex items-center justify-center gap-1.5 bg-[#34D3A5] hover:bg-[#19A98A] text-[#0F1B2D] font-display font-extrabold py-2.5 px-4 rounded-full cursor-pointer text-xs sm:text-sm"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>Tambah Dompet</span>
+            </button>
+          </div>
         </div>
 
-        {/* Ringkasan Akumulasi Saldo Seluruh Dompet (4 KPI Cards) */}
+        {/* 4 KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-5 shadow-brutal">
-            <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-zinc-600 dark:text-zinc-400">Total Saldo Terkini</span>
-              <PiggyBank className="w-5 h-5 text-zinc-700 dark:text-zinc-300 stroke-[2.5]" />
+          <div className="dompi-card p-5">
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC]">
+                Total Saldo Terkini
+              </span>
+              <PiggyBank className="w-5 h-5 text-[#16324F] dark:text-[#34D3A5] stroke-[2.4]" />
             </div>
-            <div className="text-xl sm:text-2xl font-black font-display tabular-nums text-zinc-950 dark:text-zinc-50 truncate">
+            <div className="text-xl sm:text-2xl font-extrabold font-display tabular-nums text-[#0F1B2D] dark:text-[#F3FAF6] truncate">
               {formatRupiah(totalSaldoTerkini)}
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
+            <p className="text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC] mt-1 font-medium">
               Saldo awal + seluruh mutasi aktif
             </p>
           </div>
 
-          <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-5 shadow-brutal">
-            <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-zinc-600 dark:text-zinc-400">Total Saldo Awal</span>
-              <Wallet className="w-5 h-5 text-zinc-700 dark:text-zinc-300 stroke-[2.5]" />
+          <div className="dompi-card p-5">
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC]">
+                Total Saldo Awal
+              </span>
+              <Wallet className="w-5 h-5 text-[#16324F] dark:text-[#F2B544] stroke-[2.4]" />
             </div>
-            <div className="text-xl sm:text-2xl font-black font-display tabular-nums text-zinc-950 dark:text-zinc-50 truncate">
+            <div className="text-xl sm:text-2xl font-extrabold font-display tabular-nums text-[#0F1B2D] dark:text-[#F3FAF6] truncate">
               {formatRupiah(totalSaldoAwal)}
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
+            <p className="text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC] mt-1 font-medium">
               Akumulasi modal pembukuan awal
             </p>
           </div>
 
-          <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-5 shadow-brutal">
-            <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-emerald-700 dark:text-emerald-400">Total Pemasukan</span>
-              <ArrowDownRight className="w-5 h-5 text-emerald-600 stroke-[3]" />
+          <div className="dompi-card p-5">
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-[#0E7C66] dark:text-[#34D3A5]">
+                Total Pemasukan
+              </span>
+              <ArrowDownRight className="w-5 h-5 text-[#19A98A] stroke-[3]" />
             </div>
-            <div className="text-xl sm:text-2xl font-black font-display tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
+            <div className="text-xl sm:text-2xl font-extrabold font-display tabular-nums text-[#0E7C66] dark:text-[#34D3A5] truncate">
               {formatRupiah(totalPemasukan)}
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
+            <p className="text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC] mt-1 font-medium">
               Total dana masuk ke seluruh dompet
             </p>
           </div>
 
-          <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-5 shadow-brutal">
-            <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-rose-700 dark:text-rose-400">Total Pengeluaran</span>
-              <ArrowUpRight className="w-5 h-5 text-rose-600 stroke-[3]" />
+          <div className="dompi-card p-5">
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="font-display font-bold uppercase tracking-wider text-[11px] text-[#0F1B2D] dark:text-[#FF7A70]">
+                Total Pengeluaran
+              </span>
+              <ArrowUpRight className="w-5 h-5 text-[#FF7A70] stroke-[3]" />
             </div>
-            <div className="text-xl sm:text-2xl font-black font-display tabular-nums text-[#FF4365] truncate">
+            <div className="text-xl sm:text-2xl font-extrabold font-display tabular-nums text-[#FF7A70] truncate">
               {formatRupiah(totalPengeluaran)}
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
+            <p className="text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC] mt-1 font-medium">
               Total dana keluar dari dompet
             </p>
           </div>
         </div>
 
-        {/* Daftar Kartu Dompet */}
+        {/* Wallet Cards Grid */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold font-display text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
-              <span>Daftar Dompet & Akun</span>
-              <span className="text-[10px] font-black font-display bg-[#FFE600] text-[#121212] border border-[#121212] px-2 py-0.5 rounded-full shadow-2xs">
+            <h2 className="text-base font-extrabold font-display text-[#0F1B2D] dark:text-[#F3FAF6] flex items-center gap-2">
+              <span>Daftar Kantong Dompet</span>
+              <span className="text-[11px] font-extrabold font-display bg-[#F2B544] text-[#0F1B2D] border border-[#0F1B2D] px-2.5 py-0.5 rounded-full">
                 {walletsWithBalance.length} Dompet
               </span>
             </h2>
           </div>
 
           {walletsWithBalance.length === 0 ? (
-            <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-10 text-center space-y-4 shadow-brutal">
-              <div className="w-14 h-14 rounded-2xl bg-[#FFE600] border-2 border-[#121212] text-[#121212] flex items-center justify-center mx-auto shadow-brutal-sm">
+            <div className="dompi-card p-10 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#34D3A5] border-2 border-[#0F1B2D] text-[#0F1B2D] flex items-center justify-center mx-auto shadow-brutal-sm">
                 <Wallet className="w-7 h-7 stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-black font-display text-zinc-950 dark:text-zinc-50">Belum Ada Dompet Tercatat</h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-sm mx-auto font-medium">
-                  Tambahkan dompet pertama Anda seperti BCA, Mandiri, GoPay, atau Tunai untuk mulai mengelola saldo secara rapi.
+                <h3 className="text-base font-extrabold font-display">
+                  Belum Ada Dompet Tercatat
+                </h3>
+                <p className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC] max-w-sm mx-auto font-medium">
+                  Tambahkan dompet pertamamu seperti BCA, GoPay, Bibit, atau Cash untuk mulai mencatat.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={handleOpenCreateModal}
-                className="inline-flex items-center gap-1.5 bg-[#FFE600] text-[#121212] font-display font-extrabold border-2 border-[#121212] shadow-brutal btn-brutal py-2 px-4 rounded-xl transition text-xs cursor-pointer"
+                className="dompi-btn inline-flex items-center gap-1.5 bg-[#34D3A5] text-[#0F1B2D] font-display font-extrabold py-2.5 px-4 rounded-full text-xs cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
                 <span>Tambah Dompet Sekarang</span>
@@ -360,153 +442,148 @@ export default function DompetClient({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {walletsWithBalance.map((wallet) => (
-                <div
-                  key={wallet.id}
-                  className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-2xl p-5 transition flex flex-col justify-between group shadow-brutal hover:translate-x-0.5"
-                >
-                  <div>
-                    {/* Header Card: Icon, Tipe, & Menu Actions */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-[#FFE600] border-2 border-[#121212] flex items-center justify-center shadow-brutal-sm flex-shrink-0">
-                          {getWalletIcon(wallet.tipe)}
+              {walletsWithBalance.map((wallet, idx) => {
+                const cardBg = CARD_BG_PALETTE[idx % CARD_BG_PALETTE.length]
+                return (
+                  <div
+                    key={wallet.id}
+                    className="rounded-[22px] text-[#F3FAF6] border-2 border-[#0F1B2D] p-5 shadow-[4px_4px_0_#0F1B2D] flex flex-col justify-between min-h-[188px] group transition-transform hover:-translate-y-0.5"
+                    style={{ background: cardBg }}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#D9F3EA] border-2 border-[#0F1B2D] flex items-center justify-center shrink-0">
+                            {getWalletIcon(wallet.tipe)}
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-lg font-extrabold font-display leading-tight truncate">
+                              {wallet.nama}
+                            </h3>
+                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F2B544] text-[#0F1B2D] border border-[#0F1B2D] text-[10px] font-extrabold uppercase mt-1">
+                              {wallet.tipe}
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          <h3 className="text-base font-extrabold font-display text-zinc-950 dark:text-zinc-50 leading-tight">
-                            {wallet.nama}
-                          </h3>
-                          <span className="inline-block text-[10px] font-display font-bold text-[#121212] bg-[#00F0FF] border border-[#121212] px-2 py-0.2 rounded-full mt-1">
-                            {wallet.tipe}
-                          </span>
+
+                        <div className="flex items-center gap-1.5 opacity-95 sm:opacity-0 group-hover:opacity-100 transition">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(wallet)}
+                            title="Edit Dompet"
+                            className="p-1.5 rounded-lg text-[#0F1B2D] bg-white border-2 border-[#0F1B2D] shadow-brutal-sm hover:bg-[#D9F3EA] transition cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingWallet(wallet)}
+                            title="Hapus Dompet"
+                            className="p-1.5 rounded-lg text-[#0F1B2D] bg-[#FFE8E6] border-2 border-[#0F1B2D] shadow-brutal-sm hover:bg-[#FF7A70] transition cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                          </button>
                         </div>
                       </div>
 
-                      {/* Action buttons (Edit & Delete) */}
-                      <div className="flex items-center gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition">
-                        <button
-                          onClick={() => handleOpenEditModal(wallet)}
-                          title="Edit Dompet"
-                          className="p-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm btn-brutal transition cursor-pointer"
-                        >
-                          <Edit2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                        </button>
-                        <button
-                          onClick={() => setDeletingWallet(wallet)}
-                          title="Hapus Dompet"
-                          className="p-1.5 rounded-lg text-rose-600 bg-rose-50 dark:bg-rose-950/60 border-2 border-[#121212] dark:border-rose-900 shadow-brutal-sm btn-brutal transition cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                        </button>
+                      <div className="space-y-0.5 mb-3">
+                        <span className="text-[11px] font-display font-semibold uppercase tracking-wider text-[#D9F3EA]/75">
+                          Saldo Terkini
+                        </span>
+                        <p className="text-2xl sm:text-[26px] font-extrabold font-display tabular-nums tracking-tight">
+                          {formatRupiah(wallet.saldo_terkini ?? wallet.saldo_awal)}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Saldo Terkini */}
-                    <div className="space-y-0.5 mb-4">
-                      <span className="text-[11px] font-display font-bold uppercase tracking-wider text-zinc-500">Saldo Terkini</span>
-                      <p className="text-xl sm:text-2xl font-black font-display tabular-nums text-zinc-950 dark:text-zinc-50 tracking-tight">
-                        {formatRupiah(wallet.saldo_terkini ?? wallet.saldo_awal)}
-                      </p>
+                    <div className="pt-3 border-t border-white/15 space-y-1 text-[11px] font-mono">
+                      <div className="flex justify-between text-[#D9F3EA]/75">
+                        <span className="font-sans">Saldo Awal:</span>
+                        <span className="font-bold text-white tabular-nums">
+                          {formatRupiah(wallet.saldo_awal)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between tabular-nums font-bold">
+                        <span className="text-[#34D3A5] flex items-center gap-0.5">
+                          <ArrowDownRight className="w-3 h-3 stroke-[3]" />+
+                          {formatRupiah(wallet.total_masuk || 0)}
+                        </span>
+                        <span className="text-[#FFE8E6] flex items-center gap-0.5">
+                          <ArrowUpRight className="w-3 h-3 stroke-[3]" />-
+                          {formatRupiah(wallet.total_keluar || 0)}
+                        </span>
+                      </div>
                     </div>
                   </div>
-
-                  {/* Card Footer: Saldo Awal & Mutasi */}
-                  <div className="pt-3 border-t-2 border-zinc-100 dark:border-zinc-800 space-y-1.5 text-xs font-mono">
-                    <div className="flex justify-between text-zinc-500 text-[11px]">
-                      <span className="font-sans font-medium">Saldo Awal:</span>
-                      <span className="text-zinc-900 dark:text-zinc-100 font-bold tabular-nums">{formatRupiah(wallet.saldo_awal)}</span>
-                    </div>
-                    <div className="flex justify-between text-[11px] tabular-nums font-bold">
-                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                        <ArrowDownRight className="w-3 h-3 stroke-[3]" />
-                        +{formatRupiah(wallet.total_masuk || 0)}
-                      </span>
-                      <span className="text-[#FF4365] flex items-center gap-0.5">
-                        <ArrowUpRight className="w-3 h-3 stroke-[3]" />
-                        -{formatRupiah(wallet.total_keluar || 0)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>
       </div>
 
-      {/* ========================================================
-          MODAL TAMBAH / EDIT DOMPET
-          ======================================================== */}
+      {/* MODAL TAMBAH / EDIT DOMPET */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl w-full max-w-md overflow-hidden shadow-brutal-xl text-zinc-900 dark:text-zinc-100">
-            {/* Header Modal */}
-            <div className="px-6 py-4 border-b-2 border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FFE600] border-2 border-[#121212] flex items-center justify-center text-[#121212] shadow-brutal-sm">
-                  <Wallet className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <h3 className="text-base font-black font-display tracking-tight text-zinc-950 dark:text-zinc-50">
-                  {editingWallet ? 'Edit Dompet' : 'Tambah Dompet Baru'}
-                </h3>
-              </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1B2D]/50 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white dark:bg-[#12243A] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-[26px] w-full max-w-md overflow-hidden shadow-[6px_6px_0_#0F1B2D] text-[#0F1B2D] dark:text-[#F3FAF6] animate-pop">
+            <div className="px-5 py-4 bg-[#D9F3EA] dark:bg-[#16324F] border-b-2 border-[#0F1B2D] flex items-center justify-between">
+              <h3 className="text-lg font-extrabold font-display tracking-tight">
+                {editingWallet ? 'Edit Dompet' : 'Tambah Dompet Baru'}
+              </h3>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white border-2 border-[#0F1B2D] text-[#0F1B2D] flex items-center justify-center hover:bg-[#F2B544] transition cursor-pointer"
               >
                 <X className="w-4 h-4 stroke-[2.5]" />
               </button>
             </div>
 
-            {/* Form Modal */}
             <form onSubmit={handleSubmitForm} className="p-6 space-y-4">
               {formError && (
-                <div className="p-3 rounded-xl bg-rose-100 dark:bg-rose-950/60 border-2 border-rose-500 text-rose-950 dark:text-rose-200 text-xs font-bold font-display flex items-center gap-2 shadow-brutal-sm">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <div className="p-3 rounded-xl bg-[#FFE8E6] border-2 border-[#0F1B2D] text-[#0F1B2D] text-xs font-bold font-display flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{formError}</span>
                 </div>
               )}
 
-              {/* Nama Dompet */}
               <div className="space-y-1">
-                <label className="text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                <label className="text-xs font-display font-bold uppercase tracking-wider">
                   Nama Dompet / Rekening
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: BCA Payroll, GoPay, Tunai Dompet"
+                  placeholder="Contoh: Bank BCA, GoPay, Cash"
                   value={formNama}
                   onChange={(e) => setFormNama(e.target.value)}
-                  className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 font-medium focus:outline-none shadow-brutal-sm transition"
+                  className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#34D3A5]"
                 />
               </div>
 
-              {/* Tipe Dompet */}
               <div className="space-y-1">
-                <label className="text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                <label className="text-xs font-display font-bold uppercase tracking-wider">
                   Tipe Dompet
                 </label>
                 <select
                   value={formTipe}
                   onChange={(e) => setFormTipe(e.target.value)}
-                  className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-zinc-900 dark:text-zinc-100 font-display font-bold shadow-brutal-sm transition cursor-pointer"
+                  className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl px-3 py-2.5 text-xs font-display font-bold cursor-pointer"
                 >
                   {WALLET_TYPES.map((tipe) => (
-                    <option key={tipe} value={tipe} className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">
+                    <option key={tipe} value={tipe}>
                       {tipe}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Saldo Awal */}
               <div className="space-y-1">
-                <label className="text-xs font-display font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                <label className="text-xs font-display font-bold uppercase tracking-wider">
                   Saldo Awal (Rp)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs font-display font-black">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#4A5B6B] text-xs font-display font-extrabold">
                     Rp
                   </span>
                   <input
@@ -515,28 +592,27 @@ export default function DompetClient({
                     placeholder="0"
                     value={formSaldoAwal}
                     onChange={(e) => setFormSaldoAwal(e.target.value)}
-                    className="w-full bg-[#FBF9F4] dark:bg-zinc-950 border-2 border-[#121212] dark:border-zinc-700 rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-display font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none shadow-brutal-sm transition tabular-nums"
+                    className="w-full bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-display font-bold focus:outline-none focus:ring-2 focus:ring-[#34D3A5] tabular-nums"
                   />
                 </div>
-                <p className="text-[11px] text-zinc-500 font-medium">
+                <p className="text-[11px] text-[#4A5B6B] dark:text-[#9BB4CC] font-medium">
                   Saldo pembukuan awal sebelum ada catatan transaksi mutasi baru.
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t-2 border-zinc-100 dark:border-zinc-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-dashed border-[#19A98A]/40">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
                   disabled={isSubmitting}
-                  className="px-4 py-2.5 rounded-xl text-xs font-display font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm btn-brutal transition cursor-pointer"
+                  className="dompi-btn px-4 py-2.5 rounded-2xl text-xs font-display font-bold bg-white dark:bg-[#16324F] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-display font-black bg-[#FFE600] hover:bg-[#ffe81a] text-[#121212] border-2 border-[#121212] shadow-brutal btn-brutal transition disabled:opacity-50 cursor-pointer"
+                  className="dompi-btn flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs font-display font-extrabold bg-[#34D3A5] hover:bg-[#19A98A] text-[#0F1B2D] disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{editingWallet ? 'Simpan Perubahan' : 'Buat Dompet'}</span>
@@ -547,30 +623,112 @@ export default function DompetClient({
         </div>
       )}
 
-      {/* ========================================================
-          MODAL KONFIRMASI HAPUS DOMPET
-          ======================================================== */}
+      {/* MODAL TRANSFER ANTAR DOMPET */}
+      {isTransferOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1B2D]/50 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white dark:bg-[#12243A] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-[26px] w-full max-w-md overflow-hidden shadow-[6px_6px_0_#0F1B2D] text-[#0F1B2D] dark:text-[#F3FAF6] animate-pop">
+            <div className="px-5 py-4 bg-[#D9F3EA] dark:bg-[#16324F] border-b-2 border-[#0F1B2D] flex items-center justify-between">
+              <h3 className="text-lg font-extrabold font-display tracking-tight">
+                Transfer Antar Dompet
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsTransferOpen(false)}
+                disabled={isTransferring}
+                className="w-8 h-8 rounded-full bg-white border-2 border-[#0F1B2D] text-[#0F1B2D] flex items-center justify-center hover:bg-[#F2B544] transition cursor-pointer"
+              >
+                <X className="w-4 h-4 stroke-[2.5]" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmitTransfer} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold mb-1">Dari Dompet</label>
+                <select
+                  value={transferFrom}
+                  onChange={(e) => setTransferFrom(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] text-sm font-bold"
+                >
+                  {walletsWithBalance.map((w) => (
+                    <option key={w.id} value={w.nama}>
+                      {w.nama} ({formatRupiah(w.saldo_terkini ?? w.saldo_awal)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Ke Dompet</label>
+                <select
+                  value={transferTo}
+                  onChange={(e) => setTransferTo(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] text-sm font-bold"
+                >
+                  {walletsWithBalance.map((w) => (
+                    <option key={w.id} value={w.nama}>
+                      {w.nama} ({formatRupiah(w.saldo_terkini ?? w.saldo_awal)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Nominal Transfer (Rp)</label>
+                <input
+                  type="number"
+                  min={1000}
+                  step={500}
+                  required
+                  value={transferAmount}
+                  onChange={(e) => setTransferAmount(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Catatan (Opsional)</label>
+                <input
+                  type="text"
+                  placeholder="Misal: Tarik tunai ATM"
+                  value={transferNote}
+                  onChange={(e) => setTransferNote(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3FAF6] dark:bg-[#0B1522] border-2 border-[#0F1B2D] dark:border-[#2A4766] text-sm font-medium"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isTransferring}
+                className="dompi-btn w-full py-3 rounded-2xl bg-[#F2B544] font-display font-extrabold text-base text-[#0F1B2D] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {isTransferring && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Pindahkan Saldo</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL KONFIRMASI HAPUS DOMPET */}
       {deletingWallet && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-zinc-900 border-2 border-[#121212] dark:border-zinc-700 rounded-3xl w-full max-w-sm overflow-hidden shadow-brutal-xl p-6 text-center space-y-4 text-zinc-900 dark:text-zinc-100">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 border-2 border-rose-500 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto shadow-brutal-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1B2D]/50 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white dark:bg-[#12243A] border-2 border-[#0F1B2D] dark:border-[#2A4766] rounded-[26px] w-full max-w-sm overflow-hidden shadow-[6px_6px_0_#0F1B2D] p-6 text-center space-y-4 text-[#0F1B2D] dark:text-[#F3FAF6] animate-pop">
+            <div className="w-12 h-12 rounded-2xl bg-[#FFE8E6] border-2 border-[#0F1B2D] text-[#0F1B2D] flex items-center justify-center mx-auto shadow-brutal-sm">
               <Trash2 className="w-6 h-6 stroke-[2.5]" />
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-base font-black font-display text-zinc-950 dark:text-zinc-50">Hapus Dompet Ini?</h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
-                Apakah Anda yakin ingin menghapus dompet{' '}
-                <strong className="text-zinc-950 dark:text-zinc-50 font-bold">&ldquo;{deletingWallet.nama}&rdquo;</strong>?
+              <h3 className="text-base font-extrabold font-display">Hapus Dompet Ini?</h3>
+              <p className="text-xs text-[#4A5B6B] dark:text-[#9BB4CC] font-medium">
+                Apakah kamu yakin ingin menghapus dompet{' '}
+                <strong className="font-bold text-[#0F1B2D] dark:text-white">
+                  &ldquo;{deletingWallet.nama}&rdquo;
+                </strong>
+                ?
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-2.5 pt-3 border-t-2 border-zinc-100 dark:border-zinc-800">
+            <div className="flex items-center justify-center gap-2.5 pt-3 border-t border-dashed border-[#19A98A]/40">
               <button
                 type="button"
                 onClick={() => setDeletingWallet(null)}
                 disabled={isSubmitting}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-display font-bold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border-2 border-[#121212] dark:border-zinc-700 shadow-brutal-sm btn-brutal transition cursor-pointer"
+                className="dompi-btn flex-1 px-4 py-2.5 rounded-2xl text-xs font-display font-bold bg-[#F3FAF6] dark:bg-[#16324F] cursor-pointer"
               >
                 Batal
               </button>
@@ -578,7 +736,7 @@ export default function DompetClient({
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isSubmitting}
-                className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-display font-black bg-[#FF4365] hover:bg-[#ff2b52] text-white border-2 border-[#121212] shadow-brutal btn-brutal transition disabled:opacity-50 cursor-pointer"
+                className="dompi-btn flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-display font-extrabold bg-[#FF7A70] text-[#0F1B2D] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Ya, Hapus</span>

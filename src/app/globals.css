@@ -3,45 +3,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fbf9f4;
-  --foreground: #121212;
-  --card: #ffffff;
-  --card-foreground: #121212;
-  --border: #121212;
-  --muted: #eae8e3;
-  --muted-foreground: #4b4731;
+  --background: #F3FAF6;
+  --foreground: #0F1B2D;
+  --card: #FFFFFF;
+  --card-foreground: #0F1B2D;
+  --border: #0F1B2D;
+  --muted: #D9F3EA;
+  --muted-foreground: #4A5B6B;
 
-  /* Neo-Brutalist Core Colors */
-  --neo-yellow: #ffe600;
-  --neo-cyan: #00f0ff;
-  --neo-pink: #ff4365;
-  --neo-green: #00ff66;
-  --neo-cream: #fbf9f4;
-  --neo-ink: #121212;
+  /* Dompi Mint-Navy-Coin Core Colors */
+  --dompi-canvas: #F3FAF6;
+  --dompi-ink: #0F1B2D;
+  --dompi-navy: #16324F;
+  --dompi-mint: #34D3A5;
+  --dompi-mint-soft: #D9F3EA;
+  --dompi-teal: #19A98A;
+  --dompi-teal-dark: #0E7C66;
+  --dompi-coin: #F2B544;
+  --dompi-muted: #4A5B6B;
+  --dompi-coral: #FF7A70;
+  --dompi-coral-soft: #FFE8E6;
+  --dompi-lavender: #C4B5FD;
 }
 
 .dark {
-  --background: #0f1011;
-  --foreground: #fbf9f4;
-  --card: #18191c;
-  --card-foreground: #fbf9f4;
-  --border: #2a2b2f;
-  --muted: #222327;
-  --muted-foreground: #a1a1aa;
-
-  --neo-yellow: #ffe600;
-  --neo-cyan: #00eefc;
-  --neo-pink: #ff4365;
-  --neo-green: #00ff66;
-  --neo-cream: #18191c;
-  --neo-ink: #ffffff;
+  --background: #0B1522;
+  --foreground: #F3FAF6;
+  --card: #12243A;
+  --card-foreground: #F3FAF6;
+  --border: #2A4766;
+  --muted: #16324F;
+  --muted-foreground: #9BB4CC;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: #F3FAF6;
+  --color-ink: #0F1B2D;
+  --color-navy: #16324F;
+  --color-mint: #34D3A5;
+  --color-mint-soft: #D9F3EA;
+  --color-teal: #19A98A;
+  --color-teal-dark: #0E7C66;
+  --color-coin: #F2B544;
+  --color-muted-ink: #4A5B6B;
+  --color-coral: #FF7A70;
+  --color-coral-soft: #FFE8E6;
+  --color-lavender: #C4B5FD;
   --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-space-grotesk), sans-serif;
+  --font-display: var(--font-bricolage), sans-serif;
 }
 
 body {
@@ -51,61 +62,325 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.15s ease;
 }
 
-/* Typography Utility for Headlines & Currency */
+body.warm-mode {
+  background-color: #FFFDF5;
+}
+
+.dark body.warm-mode,
+.dark.warm-mode body,
+.dark body {
+  background-color: var(--background);
+}
+
 .font-display {
-  font-family: var(--font-space-grotesk), sans-serif;
+  font-family: var(--font-bricolage), sans-serif;
 }
 
-/* ========================================================
-   Neo-Brutalist Mechanical Shadow & Border Utilities
-   ======================================================== */
+/* Clean paper canvas surface (no dot pattern) */
+.journal-dots {
+  background-image: none;
+}
+
+.dark .journal-dots {
+  background-image: none;
+}
+
+/* Contrasting Right Pane */
+.right-pane {
+  background-color: #D9F3EA;
+  transition: background-color 0.25s ease;
+}
+
+body.warm-mode .right-pane {
+  background-color: #FBF1D7;
+}
+
+.dark .right-pane {
+  background-color: #102238;
+}
+
+/* Signature Dompi Neo-Brutalism */
+.dompi-card {
+  background: #FFFFFF;
+  border: 2px solid #0F1B2D;
+  border-radius: 22px;
+  box-shadow: 3px 3px 0 #0F1B2D;
+}
+
+.dark .dompi-card {
+  background: #12243A;
+  border-color: #2A4766;
+  box-shadow: 3px 3px 0 #060D16;
+}
+
+.dompi-hero-box {
+  background: #FFFFFF;
+  border: 2px solid #0F1B2D;
+  border-radius: 24px;
+  box-shadow: 5px 5px 0 #0F1B2D;
+}
+
+.dark .dompi-hero-box {
+  background: #12243A;
+  border-color: #2A4766;
+  box-shadow: 5px 5px 0 #060D16;
+}
+
+.dompi-btn {
+  border: 2px solid #0F1B2D;
+  box-shadow: 3px 3px 0 #0F1B2D;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.dompi-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #0F1B2D;
+}
+
+.dompi-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #0F1B2D;
+}
+
+.dompi-btn-shadow {
+  box-shadow: 4px 4px 0 #0F1B2D;
+}
+
+.dompi-btn-shadow:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #0F1B2D;
+}
+
+.dompi-btn-shadow:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #0F1B2D;
+}
+
+.highlight-yellow {
+  background: linear-gradient(transparent 62%, #F2B544 62%, #F2B544 92%, transparent 92%);
+}
+
+.dark .highlight-yellow {
+  background: linear-gradient(transparent 72%, rgba(242, 181, 68, 0.9) 72%, rgba(242, 181, 68, 0.9) 95%, transparent 95%);
+}
+
+/* Floating Pill Icon Rail Sidebar */
+.rail-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #A8C0D6;
+  border: 2px solid transparent;
+  transform-origin: center center;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rail-btn svg {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rail-btn:hover {
+  transform: translateX(4px) scale(1.22);
+  z-index: 30;
+}
+
+.rail-btn:hover svg {
+  transform: scale(1.06);
+}
+
+.rail-btn:hover:not(.rail-active) {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.rail-active {
+  background: #34D3A5;
+  color: #0F1B2D;
+  border: 2px solid #0F1B2D;
+  box-shadow: 2px 2px 0 #0F1B2D;
+}
+
+.rail-tooltip {
+  position: absolute;
+  left: 54px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background: #0F1B2D;
+  color: #F3FAF6;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 10px;
+  border: 1.5px solid #34D3A5;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 60;
+}
+
+.rail-btn:hover .rail-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Receipt Journal Paper Styling */
+.receipt-group {
+  background: #FFFFFF;
+  border: 2px solid #0F1B2D;
+  border-radius: 22px;
+  box-shadow: 3px 3px 0 #0F1B2D;
+  overflow: hidden;
+}
+
+.dark .receipt-group {
+  background: #12243A;
+  border-color: #2A4766;
+  box-shadow: 3px 3px 0 #060D16;
+}
+
+.receipt-row {
+  position: relative;
+  transition: background-color 0.14s ease;
+}
+
+.receipt-row:hover {
+  background-color: #F3FAF6;
+}
+
+.dark .receipt-row:hover {
+  background-color: #16324F;
+}
+
+.receipt-row + .receipt-row {
+  border-top: 1.5px dashed #19A98A;
+}
+
+/* Interactive Wallet Row in Right Pane */
+.wallet-row {
+  border: 2px solid #0F1B2D;
+  border-radius: 18px;
+  background: #FFFFFF;
+  transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.13s ease;
+}
+
+.dark .wallet-row {
+  background: #12243A;
+  border-color: #2A4766;
+  color: #F3FAF6;
+}
+
+.wallet-row:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #0F1B2D;
+}
+
+.wallet-row-active {
+  background: #16324F;
+  color: #F3FAF6;
+  box-shadow: 3px 3px 0 #0F1B2D;
+}
+
+.dark .wallet-row-active {
+  background: #34D3A5;
+  color: #0F1B2D;
+  border-color: #0F1B2D;
+}
+
+.chat-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: #D9F3EA;
+  border-radius: 999px;
+}
+
+/* Legacy-compatible Neo-Brutalist Shadows updated to Ink #0F1B2D */
 .shadow-brutal {
-  box-shadow: 4px 4px 0px #121212;
+  box-shadow: 4px 4px 0px #0F1B2D;
 }
 
 .shadow-brutal-sm {
-  box-shadow: 2px 2px 0px #121212;
+  box-shadow: 2px 2px 0px #0F1B2D;
 }
 
 .shadow-brutal-lg {
-  box-shadow: 6px 6px 0px #121212;
+  box-shadow: 6px 6px 0px #0F1B2D;
 }
 
 .shadow-brutal-xl {
-  box-shadow: 8px 8px 0px #121212;
+  box-shadow: 8px 8px 0px #0F1B2D;
 }
 
 .dark .shadow-brutal {
-  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.9);
+  box-shadow: 4px 4px 0px #060D16;
 }
 
 .dark .shadow-brutal-sm {
-  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.9);
+  box-shadow: 2px 2px 0px #060D16;
 }
 
 .dark .shadow-brutal-lg {
-  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.9);
+  box-shadow: 6px 6px 0px #060D16;
 }
 
-/* Interactive Push State */
+.dark .shadow-brutal-xl {
+  box-shadow: 8px 8px 0px #060D16;
+}
+
 .btn-brutal {
   transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
 .btn-brutal:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px #121212;
+  box-shadow: 1px 1px 0px #0F1B2D;
 }
 
 .dark .btn-brutal:active {
-  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.9);
+  box-shadow: 1px 1px 0px #060D16;
 }
 
-/* ========================================================
-   Clean Transitions
-   ======================================================== */
+/* Animations */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pop {
+  animation: popIn 0.22s ease-out forwards;
+}
+
+@keyframes pulseBump {
+  0% {
+    transform: rotate(-2.5deg) scale(1);
+  }
+  45% {
+    transform: rotate(-1deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(-2.5deg) scale(1);
+  }
+}
+
+.bump {
+  animation: pulseBump 0.35s ease;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
