@@ -38,11 +38,13 @@ export async function proxy(request: NextRequest) {
   // - '/' (Landing page publik)
   // - '/login' dan '/auth' (Halaman autentikasi)
   // - '/api/telegram' (Webhook publik bot Telegram)
+  // - '/api/mobile' (API mobile & widget dengan Bearer JWT auth)
   const isPublicRoute =
     pathname === '/' ||
     pathname.startsWith('/login') ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/api/telegram') ||
+    pathname.startsWith('/api/mobile') ||
     pathname.startsWith('/demo')
 
   // Redirect unauthenticated users trying to access protected routes to /login
